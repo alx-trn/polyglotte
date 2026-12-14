@@ -192,6 +192,9 @@ body.focus #nav{display:none}body.focus main{padding-bottom:calc(160px + var(--s
 .bub small{display:block;font-size:14px;opacity:.75;margin-top:2px}
 .bub.n{align-self:flex-start;background:var(--card);box-shadow:var(--sh);border-bottom-left-radius:6px}
 .bub.m{align-self:flex-end;background:var(--c);color:#fff;border-bottom-right-radius:6px}
+.bub.ok{align-self:flex-end;background:color-mix(in srgb,var(--ok) 14%,var(--card));color:var(--ink);font-size:15px}
+.rpo{flex-direction:column;align-items:flex-start;gap:2px;font-size:17px}.rpo small{font-size:14px;font-weight:600;color:var(--mute)}
+.rpend .stars{font-size:34px;color:#f5b301;letter-spacing:4px}.rpend .stars i{font-style:normal;color:var(--line)}
 .bub.err{align-self:flex-end;background:color-mix(in srgb,var(--bad) 13%,var(--card));color:var(--ink);font-size:15px}
 .hidetr .bub small.tr{display:none}
 .list{display:grid;gap:10px}
@@ -385,6 +388,7 @@ button,.btn,.opt,.tok,.mode,.li,.tile,.pnode .info,.say,.x,.back,.choice button,
 <script src="content-tracks.js"></script>
 <script src="content-tracks2.js"></script>
 <script src="content-write.js"></script>
+<script src="content-roles.js"></script>
 <script src="plus-en1.js"></script>
 <script src="plus-es1.js"></script>
 <script src="plus-tr.js"></script>
@@ -528,7 +532,7 @@ function mergeState(a, b) {
     for (const id in y.u || {}) { const p = x.u[id], q2 = y.u[id]; x.u[id] = p ? { g: mx(p.g, q2.g), v: mx(p.v, q2.v), x: mx(p.x, q2.x), d: mx(p.d, q2.d) } : q2; }
     for (const id in y.cards || {}) if (!x.cards[id]) x.cards[id] = y.cards[id];
     if (y.my) { x.my = x.my || []; for (let i = 0; i < y.my.length; i++) if (x.my[i] === undefined) x.my[i] = y.my[i]; }
-    ["st", "ex"].forEach(k => { if (y[k]) { x[k] = x[k] || {}; for (const id in y[k]) x[k][id] = mx(x[k][id], y[k][id]); } });
+    ["st", "ex", "rp", "rpf"].forEach(k => { if (y[k]) { x[k] = x[k] || {}; for (const id in y[k]) x[k][id] = mx(x[k][id], y[k][id]); } });
     if (y.best) x.best = mx(x.best, y.best);
     if (!x.start && y.start) x.start = y.start;
   }
@@ -613,6 +617,7 @@ const BADGES = [
   ["chrono", "Éclair", "15 bonnes réponses au défi 60 secondes", "bolt", () => Object.keys(C).some(k => (P(k).best || 0) >= 15)],
   ["reader", "Lecteur", "Lire 3 histoires et répondre aux questions", "book", () => Object.keys(C).reduce((n, k) => n + Object.keys(P(k).st || {}).length, 0) >= 3],
   ["voice", "Bien dit", "Prononcer une phrase à 100 %", "mic", () => S.pron100 > 0],
+  ["role", "Comédien", "Fin idéale dans 5 jeux de rôle", "chat", () => Object.keys(C).reduce((n, k) => n + Object.values(P(k).rp || {}).filter(v => v >= 3).length, 0) >= 5],
   ["quest", "Aventurier", "Accomplir 10 quêtes", "target", () => ((S.qs || {}).n || 0) >= 10],
   ["poly", "Bilingue", "Commencer l'anglais et l'espagnol", "hello", () => Object.keys(C).filter(k => Object.keys(P(k).cards).length).length >= 2]
 ];
@@ -708,7 +713,7 @@ function header() {
   $("#streak").textContent = streak();
   const n = dueCards().length, b = $("#due"); b.hidden = !n; b.textContent = n;
   const hm = q && ["unit", "place", "exam", "session"].includes(q.mode), tk = q && (q.mode === "story" || q.mode === "sound"), th = q && q.mode === "theme";
-  let cur = { unit: "home", grammar: "home", vocab: "home", quiz: hm ? "home" : tk ? "talk" : th ? "lex" : "review", done: hm ? "home" : tk ? "talk" : th ? "lex" : "review", flash: F && F.from === "unit" ? "home" : F && F.from === "theme" ? "lex" : "review", conj: "review", ctab: "review", reader: "talk", rd: "talk", track: "cours", write: "talk", wr: "talk", theme: "lex", sounds: "talk", sound: "talk", dialog: "talk", memo: "review", story: "talk", audio: "talk", pron: "talk", notebook: "review" }[view] || view;
+  let cur = { unit: "home", grammar: "home", vocab: "home", quiz: hm ? "home" : tk ? "talk" : th ? "lex" : "review", done: hm ? "home" : tk ? "talk" : th ? "lex" : "review", flash: F && F.from === "unit" ? "home" : F && F.from === "theme" ? "lex" : "review", conj: "review", ctab: "review", reader: "talk", rd: "talk", track: "cours", write: "talk", wr: "talk", theme: "lex", sounds: "talk", sound: "talk", dialog: "talk", roles: "talk", role: "talk", memo: "review", story: "talk", audio: "talk", pron: "talk", notebook: "review" }[view] || view;
   const tid = ["quiz", "done"].includes(view) ? q && q.id : view === "dialog" ? D && D.id : arg;
   if (["unit", "grammar", "vocab", "quiz", "done", "dialog", "flash"].includes(view) && trackOf(view === "flash" ? F && F.ret : tid)) cur = "cours";
   document.querySelectorAll("#nav button").forEach(x => x.toggleAttribute("aria-current", false));
@@ -718,7 +723,7 @@ function header() {
 function go(v, a) {
   if (["story", "audio", "pron", "rd"].includes(view)) { SP.tok++; AU.on = false; AU.tok++; try { speechSynthesis.cancel(); } catch (e) {} }
   view = v; arg = a; fbHide(); if (micRun) micRun.stop();
-  document.body.classList.toggle("focus", ["quiz", "dialog", "flash", "pron"].includes(v));
+  document.body.classList.toggle("focus", ["quiz", "dialog", "flash", "pron", "role"].includes(v));
   V.innerHTML = (R[v] || R.home)(a); header();
   if (v === "lex") lexRender();
   if (v === "memo") memoRender();
@@ -1315,9 +1320,58 @@ function startSound(id) {
   startQuiz({ mode: "sound", id, items });
 }
 
+/* ---------- role plays (branching) ---------- */
+const RL = window.ROLES || {};
+let RP = null;
+const findRole = id => (RL[S.lang] || []).find(x => x.id === id) || Object.values(RL).flat().find(x => x.id === id);
+const rpEnds = x => Object.keys(x.n).filter(k => !Array.isArray(x.n[k][2]));
+R.roles = () => {
+  const rs = RL[S.lang] || [], d = P().rp || {}, f = P().rpf || {};
+  return `<button class="back" data-act="tab" data-arg="talk">${I.back}Pratique</button><h1>Jeux de rôle</h1>
+  <p class="mute">Des conversations où vos réponses changent la suite. Choisissez ce que vous diriez vraiment : la politesse, la précision et la grammaire décident de la fin. Chaque scénario a plusieurs fins, à vous de toutes les découvrir.</p>
+  <div class="card" style="padding:4px 18px;margin:12px 0 16px"><label class="toggle"><span><b>Afficher les traductions</b></span><input type="checkbox" data-set="tr" ${S.set.tr ? "checked" : ""}></label></div>
+  <div class="list">${rs.map(x => { const s = d[x.id] || 0, e = rpEnds(x), nf = e.filter(k => f[x.id + ":" + k]).length; return `<button class="li${s >= 3 ? " ok" : ""}" data-act="role" data-arg="${x.id}"><span class="ic">${s >= 3 ? I.ok : I.chat}</span><div><b>${esc(x.t)}</b><span>${x.lv} · ${esc(x.sub)}${s ? ` · ${"★".repeat(s)}${"☆".repeat(3 - s)} · fins ${nf}/${e.length}` : ""}</span></div></button>`; }).join("")}</div>`;
+};
+R.role = id => {
+  const x = findRole(id); if (!x) return R.roles();
+  RP = { id, n: "s", pts: 0, max: 0, busy: 0 };
+  return `<div class="qtop"><button class="x" data-act="quitr" aria-label="Quitter">${I.x}</button><div><b>${esc(x.t)}</b><br><span class="mute" style="font-size:14px">Vous parlez avec : ${esc(x.who)}</span></div></div>
+  <div class="chat${S.set.tr ? "" : " hidetr"}" id="chat"></div><div id="dctl"></div>`;
+};
+function rpStep() {
+  const x = findRole(RP.id), nd = x.n[RP.n], chat = $("#chat"), ctl = $("#dctl");
+  if (!chat || !nd) return;
+  chat.insertAdjacentHTML("beforeend", `<div class="bub n">${sayBtn(nd[0])}<div>${esc(nd[0])}<small class="tr">${esc(nd[1])}</small></div></div>`);
+  if (S.set.auto) speak(nd[0]);
+  RP.busy = 0;
+  if (Array.isArray(nd[2])) {
+    ctl.innerHTML = `<p class="mute" style="margin:12px 0 8px">Que répondez-vous ?</p><div class="opts">${shuffle(nd[2].map((c, i) => [c, i])).map(([c, i]) => `<button class="opt rpo" data-act="ropt" data-arg="${i}"><span>${esc(c[0])}</span>${S.set.tr ? `<small>${esc(c[1])}</small>` : ""}</button>`).join("")}</div>`;
+  } else {
+    const r = nd[2], pr = RP.max ? Math.round(RP.pts / RP.max * 100) : 100, p = P(); p.rp = p.rp || {}; p.rpf = p.rpf || {};
+    const first = !p.rp[RP.id], key = RP.id + ":" + RP.n, fresh = !p.rpf[key];
+    p.rp[RP.id] = Math.max(p.rp[RP.id] || 0, r); p.rpf[key] = 1; save();
+    const xp = (first ? 20 : 0) + (fresh ? 10 : 0) + (r === 3 && fresh ? 10 : 0); if (xp) addXP(xp);
+    qev("dlg"); qev("role"); badgeToast();
+    const e = rpEnds(x), nf = e.filter(k => p.rpf[RP.id + ":" + k]).length;
+    ctl.innerHTML = `<div class="card rpend" style="text-align:center;margin-top:12px"><div class="stars" aria-label="${r} sur 3">${"★".repeat(r)}<i>${"☆".repeat(3 - r)}</i></div><h2 style="margin-top:4px">${["", "Fin ratée", "Fin correcte", "Fin idéale"][r]}</h2><p>${esc(nd[3])}</p>
+    <p class="mute">Justesse de vos réponses : ${pr} % · Fins découvertes : ${nf}/${e.length}${xp ? ` · +${xp} points` : ""}</p>
+    <div class="row" style="justify-content:center"><button class="btn ghost" data-act="role" data-arg="${RP.id}">Rejouer</button><button class="btn" data-act="tab" data-arg="roles">Autres scénarios</button></div></div>`;
+  }
+  setTimeout(() => (ctl.lastElementChild || ctl).scrollIntoView({ block: "end", behavior: RM ? "auto" : "smooth" }), 60);
+}
+function rpPick(i) {
+  if (!RP || RP.busy) return; RP.busy = 1;
+  const x = findRole(RP.id), c = x.n[RP.n][2][+i], chat = $("#chat");
+  RP.max += 2; RP.pts += c[3];
+  chat.insertAdjacentHTML("beforeend", `<div class="bub m"><div>${esc(c[0])}</div></div>`);
+  chat.insertAdjacentHTML("beforeend", c[3] >= 2 ? `<div class="bub ok"><div>${pick(["Parfait, très naturel.", "Excellente réponse.", "Bien joué, c'est exactement ça."])}</div></div>` : `<div class="bub err"><div><b>${c[3] ? "À améliorer" : "Aïe"} :</b> ${esc(c[4] || "")}</div></div>`);
+  $("#dctl").innerHTML = ""; RP.n = c[2];
+  setTimeout(rpStep, c[3] >= 2 ? 500 : 1100);
+}
+
 /* ---------- quests ---------- */
-const QD = [["xp", "Gagner 50 points", 50, "star"], ["good", "Donner 20 bonnes réponses", 20, "check"], ["quiz", "Terminer 2 séries d'exercices", 2, "target"], ["perfect", "Réussir une série sans faute", 1, "trophy"], ["rev", "Faire une séance de révision", 1, "past"], ["conj", "", 8, "pen"], ["story", "Lire une histoire jusqu'au bout", 1, "book"], ["sound", "Travailler un son difficile", 1, "say"], ["dlg", "Terminer un dialogue", 1, "chat"], ["new", "Apprendre 10 nouveaux mots", 10, "cards"], ["write", "Écrire un texte guidé", 1, "pen"]];
-const QW = [["xp", "Gagner 400 points", 400, "star"], ["quiz", "Terminer 12 séries d'exercices", 12, "target"], ["goal", "Atteindre l'objectif 5 jours", 5, "flame"], ["new", "Apprendre 50 nouveaux mots", 50, "cards"], ["perfect", "Faire 3 sans-faute", 3, "trophy"], ["dlg", "Terminer 4 dialogues", 4, "chat"]];
+const QD = [["xp", "Gagner 50 points", 50, "star"], ["good", "Donner 20 bonnes réponses", 20, "check"], ["quiz", "Terminer 2 séries d'exercices", 2, "target"], ["perfect", "Réussir une série sans faute", 1, "trophy"], ["rev", "Faire une séance de révision", 1, "past"], ["conj", "", 8, "pen"], ["story", "Lire une histoire jusqu'au bout", 1, "book"], ["sound", "Travailler un son difficile", 1, "say"], ["dlg", "Terminer un dialogue", 1, "chat"], ["new", "Apprendre 10 nouveaux mots", 10, "cards"], ["write", "Écrire un texte guidé", 1, "pen"], ["role", "Terminer un jeu de rôle", 1, "chat"]];
+const QW = [["xp", "Gagner 400 points", 400, "star"], ["quiz", "Terminer 12 séries d'exercices", 12, "target"], ["goal", "Atteindre l'objectif 5 jours", 5, "flame"], ["new", "Apprendre 50 nouveaux mots", 50, "cards"], ["perfect", "Faire 3 sans-faute", 3, "trophy"], ["dlg", "Terminer 4 dialogues", 4, "chat"], ["role", "Terminer 3 jeux de rôle", 3, "chat"]];
 const weekNo = () => Math.floor((today() + 3) / 7);
 function seeded(arr, seed, n) { let x = seed % 2147483647 || 1; const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { x = x * 16807 % 2147483647; const j = x % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); }
 function qsFresh() {
@@ -1503,7 +1557,9 @@ R.talk = () => {
   const units = L().units;
   const sts = ST[S.lang] || [], st = P().st || {};
   const ws = WR[S.lang] || [], wd = P().wr || {};
+  const rl = RL[S.lang] || [], rd = P().rp || {};
   return `<h1>Pratique</h1>
+  ${rl.length ? `<button class="mode" style="width:100%;margin-bottom:6px" data-act="tab" data-arg="roles"><span class="ic">${I.chat}</span><div><b>Jeux de rôle</b><span>${rl.filter(x => rd[x.id]).length}/${rl.length} joués · vos réponses changent la suite de la conversation</span></div></button>` : ""}
   ${ws.length ? `<button class="mode" style="width:100%;margin-bottom:6px" data-act="tab" data-arg="write"><span class="ic">${I.pen}</span><div><b>Écriture guidée</b><span>${ws.filter(x => wd[x.id] && wd[x.id].done).length}/${ws.length} textes écrits · des sujets pour s'exprimer, avec un texte modèle</span></div></button>` : ""}
   <button class="mode" style="width:100%;margin-bottom:6px" data-act="tab" data-arg="reader"><span class="ic">${I.book}</span><div><b>Lecteur</b><span>Collez un article, des paroles, un message : écoutez-le et touchez les mots</span></div></button>
   <div class="sec"><h2>Histoires</h2><span class="pill">${sts.filter(x => st[x.id] != null).length}/${sts.length}</span></div>
@@ -1713,6 +1769,9 @@ const A = {
   lexmore: () => { lexAll = true; lexRender(); },
   dlg: id => { go("dialog", id); dlgStep(); },
   quitd: () => go("talk"),
+  role: id => { go("role", id); rpStep(); },
+  ropt: n => rpPick(n),
+  quitr: () => go("roles"),
   dopt: (n, b) => {
     const o = findUnit(D.id).d.l[D.i][1][+n];
     if (o[1]) { if (S.set.auto) speak(o[0]); dlgSay(o[0]); }
