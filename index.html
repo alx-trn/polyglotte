@@ -434,7 +434,7 @@ const unitNo = id => L().units.findIndex(u => u.id === id) + 1;
 function addXP(n) { S.xp += n; const t = today(); S.days[t] = (S.days[t] || 0) + n; if (q && view === "quiz") q.xp = (q.xp || 0) + n; save(); header(); remDone(); }
 
 /* ---------- daily reminders (push via the free Cloudflare Worker) ---------- */
-const PUSH = "";
+const PUSH = "https://polyglotte.alextiron.workers.dev";
 const pushOK = () => !!PUSH && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && window.top === window.self;
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent), standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };

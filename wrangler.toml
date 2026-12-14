@@ -1,5 +1,5 @@
 # Serveur de rappels de Polyglotte (Cloudflare Worker gratuit). Le site lui-même reste sur GitHub Pages.
-name = "polyglotte-push"
+name = "polyglotte"
 main = "worker/index.js"
 compatibility_date = "2025-06-01"
 workers_dev = true
