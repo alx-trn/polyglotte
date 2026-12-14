@@ -697,8 +697,8 @@ function header() {
   document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.arg === S.lang));
   $("#streak").textContent = streak();
   const n = dueCards().length, b = $("#due"); b.hidden = !n; b.textContent = n;
-  const hm = q && ["unit", "place", "exam"].includes(q.mode), tk = q && (q.mode === "story" || q.mode === "sound"), th = q && q.mode === "theme";
-  let cur = { unit: "home", grammar: "home", vocab: "home", quiz: hm ? "home" : tk ? "talk" : th ? "lex" : "review", done: hm ? "home" : tk ? "talk" : th ? "lex" : "review", flash: F && F.from === "unit" ? "home" : F && F.from === "theme" ? "lex" : "review", conj: "review", ctab: "review", track: "cours", write: "talk", wr: "talk", theme: "lex", sounds: "talk", sound: "talk", dialog: "talk", memo: "review", story: "talk", audio: "talk", pron: "talk", notebook: "review" }[view] || view;
+  const hm = q && ["unit", "place", "exam", "session"].includes(q.mode), tk = q && (q.mode === "story" || q.mode === "sound"), th = q && q.mode === "theme";
+  let cur = { unit: "home", grammar: "home", vocab: "home", quiz: hm ? "home" : tk ? "talk" : th ? "lex" : "review", done: hm ? "home" : tk ? "talk" : th ? "lex" : "review", flash: F && F.from === "unit" ? "home" : F && F.from === "theme" ? "lex" : "review", conj: "review", ctab: "review", reader: "talk", rd: "talk", track: "cours", write: "talk", wr: "talk", theme: "lex", sounds: "talk", sound: "talk", dialog: "talk", memo: "review", story: "talk", audio: "talk", pron: "talk", notebook: "review" }[view] || view;
   const tid = ["quiz", "done"].includes(view) ? q && q.id : view === "dialog" ? D && D.id : arg;
   if (["unit", "grammar", "vocab", "quiz", "done", "dialog", "flash"].includes(view) && trackOf(view === "flash" ? F && F.ret : tid)) cur = "cours";
   document.querySelectorAll("#nav button").forEach(x => x.toggleAttribute("aria-current", false));
@@ -706,13 +706,14 @@ function header() {
   try { document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.documentElement).getPropertyValue("--c").trim(); } catch (e) {}
 }
 function go(v, a) {
-  if (["story", "audio", "pron"].includes(view)) { SP.tok++; AU.on = false; AU.tok++; try { speechSynthesis.cancel(); } catch (e) {} }
+  if (["story", "audio", "pron", "rd"].includes(view)) { SP.tok++; AU.on = false; AU.tok++; try { speechSynthesis.cancel(); } catch (e) {} }
   view = v; arg = a; fbHide(); if (micRun) micRun.stop();
   document.body.classList.toggle("focus", ["quiz", "dialog", "flash", "pron"].includes(v));
   V.innerHTML = (R[v] || R.home)(a); header();
   if (v === "lex") lexRender();
   if (v === "memo") memoRender();
   if (v === "wr") wrLive();
+  SP.rdOn = false;
   window.scrollTo(0, 0);
   const f = V.querySelector("[autofocus]"); if (f && matchMedia("(pointer:fine)").matches) f.focus();
 }
@@ -727,6 +728,7 @@ function todayCard() {
   const v = S.days[today()] || 0, due = dueCards().length;
   return `<div class="card today"><div class="goal">${goalRing()}<div><span class="mute" style="font-weight:800;font-size:14px">Objectif du jour</span><b>${Math.min(v, S.goal)} / ${S.goal} points</b><span class="mute" style="font-size:14px">${v >= S.goal ? "Objectif atteint, bravo !" : `Encore ${S.goal - v} points`}</span></div></div>
   <div class="mini"><div><b>${streak()}</b><span>jours d'affilée</span></div><div><b>${words(S.lang)}</b><span>mots appris</span></div><div><b>${due}</b><span>à réviser</span></div></div>
+  <button class="btn full${P().sd === today() ? " ghost" : ""}" data-act="session">${P().sd === today() ? `${I.ok}Séance faite · une autre ?` : `${I.bolt}Ma séance du jour · 5 min`}</button>
   ${due ? `<button class="btn ghost full" data-act="rev">${I.past}Réviser ${due} élément${due > 1 ? "s" : ""}</button>` : ""}</div>`;
 }
 R.home = () => {
@@ -865,7 +867,7 @@ function startChrono() {
 }
 function grade(card, ok) {
   if (!card) return;
-  const c = P().cards[card]; if (!c) { if (!ok && (q.mode === "unit" || q.mode === "theme")) (q.errs = q.errs || {})[card] = (q.errs[card] || 0) + 1; return; }
+  const c = P().cards[card]; if (!c) { if (!ok && (q.mode === "unit" || q.mode === "theme" || q.mode === "session")) (q.errs = q.errs || {})[card] = (q.errs[card] || 0) + 1; return; }
   if (!ok) c.e = (c.e || 0) + 1; else if (q.mode === "hard" && c.e) c.e--;
   if (q.mode === "unit" || q.mode === "chrono") return save();
   if (ok) { if (q.mode === "due" || c.d <= today()) { c.b = Math.min(c.b + 1, IV.length - 1); c.d = today() + IV[c.b]; } } else { c.b = 0; c.d = today(); }
@@ -906,6 +908,7 @@ function answer(ok, correct, note) {
   if (q.done) return; q.done = true;
   const it = q.cur;
   if (it.lv && q.lvs) { const r = q.lvs[it.lv] = q.lvs[it.lv] || [0, 0]; r[1]++; if (ok) r[0]++; }
+  if (!it.retry) skillAdd(it, ok);
   if (ok) { if (!it.retry) q.good++; addXP(it.retry ? 5 : q.mode === "chrono" ? 3 : 10); qev("good"); if (q.mode === "conj") qev("conj"); }
   else { q.bad++; if (!it.retry && !q.noretry) q.items.push(Object.assign({}, it, { retry: true, toks: it.toks ? shuffle(it.toks) : it.toks, opts: it.opts ? shuffle(it.opts) : it.opts })); }
   grade(it.card, ok);
@@ -929,7 +932,7 @@ function finishQuiz() {
   if (q.mode === "chrono") q.n = Math.max(1, q.answered || 0);
   const score = Math.round(q.good / q.n * 100);
   const nc0 = Object.keys(P().cards).length;
-  qev("quiz"); if (score === 100) qev("perfect"); if (["due", "free", "hard", "dict"].includes(q.mode)) qev("rev"); if (q.mode === "story") qev("story"); if (q.mode === "sound") qev("sound");
+  qev("quiz"); if (score === 100) qev("perfect"); if (["due", "free", "hard", "dict", "session"].includes(q.mode)) qev("rev"); if (q.mode === "story") qev("story"); if (q.mode === "sound") qev("sound");
   if (q.mode === "place" || q.mode === "exam" || q.mode === "chrono") return finishSpecial(score);
   if (q.mode === "unit") {
     const u = findUnit(q.id), p = UP(q.id); p.x = Math.max(p.x, score);
@@ -938,6 +941,7 @@ function finishQuiz() {
   }
   if (q.mode === "theme") findTheme(q.id).v.forEach((_, i) => { const id = `${q.id}:v${i}`; if (!P().cards[id]) P().cards[id] = q.errs && q.errs[id] ? { b: 0, d: today() + 1, e: q.errs[id] } : { b: 1, d: today() + 1 }; });
   if (q.mode === "conj") { P().cj = (P().cj || 0) + q.good; }
+  if (q.mode === "session") { (q.newIds || []).forEach(id => { if (!P().cards[id]) P().cards[id] = q.errs && q.errs[id] ? { b: 0, d: today() + 1, e: q.errs[id] } : { b: 1, d: today() + 1 }; }); P().sd = today(); }
   if (q.mode === "sound") { const sn = P().snd = P().snd || {}; sn[q.id] = Math.max(sn[q.id] || 0, score); }
   if (Object.keys(P().cards).length > nc0) qev("new", Object.keys(P().cards).length - nc0);
   if (q.mode === "story") { const st = P().st = P().st || {}; st[q.id] = Math.max(st[q.id] || 0, score); }
@@ -948,10 +952,10 @@ function finishQuiz() {
   view = "done"; arg = q.id; header(); document.body.classList.remove("focus");
   V.innerHTML = `<div class="fin">${scoreRing(score / 100, score + " %")}
   <h1>${score === 100 ? "Sans faute !" : score >= 80 ? "Excellent travail !" : score >= 60 ? "Très bien !" : "Continuez, ça rentre !"}</h1>
-  <p class="mute">${q.mode === "unit" ? "Les mots et phrases de l'unité rejoignent vos révisions." : q.mode === "story" ? "Histoire terminée. Touchez les mots inconnus pour les ajouter à vos révisions." : q.mode === "theme" ? "Les mots du thème rejoignent vos révisions." : q.mode === "sound" ? "Réécoutez les paires qui vous ont piégé, puis refaites l'exercice dans quelques jours." : q.mode === "conj" ? "Relancez une série : les formes reviennent au hasard, la régularité fait la différence." : "Vos révisions sont à jour."}</p>
+  <p class="mute">${q.mode === "unit" ? "Les mots et phrases de l'unité rejoignent vos révisions." : q.mode === "story" ? "Histoire terminée. Touchez les mots inconnus pour les ajouter à vos révisions." : q.mode === "theme" ? "Les mots du thème rejoignent vos révisions." : q.mode === "session" ? "Séance du jour terminée. Vos révisions sont à jour et de nouveaux mots vous attendent demain." : q.mode === "sound" ? "Réécoutez les paires qui vous ont piégé, puis refaites l'exercice dans quelques jours." : q.mode === "conj" ? "Relancez une série : les formes reviennent au hasard, la régularité fait la différence." : "Vos révisions sont à jour."}</p>
   <div class="stats"><div><b>+${q.xp}</b><span>points</span></div><div><b>${q.good}/${q.n}</b><span>du premier coup</span></div><div><b>${secs >= 60 ? Math.round(secs / 60) + " min" : secs + " s"}</b><span>durée</span></div></div>
   ${fresh.map(id => { const b = BADGES.find(x => x[0] === id); return `<div class="tip" style="margin-bottom:10px;text-align:left">${I.trophy}<p><b>Nouveau badge : ${esc(b[1])}</b> · ${esc(b[2])}</p></div>`; }).join("")}
-  <div class="row" style="justify-content:center;margin-top:18px">${q.mode === "unit" ? `<button class="btn ghost" data-act="redo">Recommencer</button><button class="btn" data-act="step" data-arg="d">Passer au dialogue</button>` : q.mode === "sound" ? `<button class="btn ghost" data-act="tab" data-arg="sounds">Autres sons</button><button class="btn" data-act="snd" data-arg="${q.id}">Revoir la leçon</button>` : q.mode === "theme" ? `<button class="btn ghost" data-act="theme" data-arg="${q.id}">Terminé</button><button class="btn" data-act="thflash" data-arg="${q.id}">Flashcards du thème</button>` : q.mode === "conj" ? `<button class="btn ghost" data-act="tab" data-arg="conj">Terminé</button><button class="btn" data-act="conjgo">Nouvelle série</button>` : `<button class="btn" data-act="tab" data-arg="${q.mode === "story" ? "talk" : "review"}">Terminé</button>`}</div></div>`;
+  <div class="row" style="justify-content:center;margin-top:18px">${q.mode === "unit" ? `<button class="btn ghost" data-act="redo">Recommencer</button><button class="btn" data-act="step" data-arg="d">Passer au dialogue</button>` : q.mode === "session" ? `<button class="btn" data-act="tab" data-arg="home">Terminé</button>` : q.mode === "sound" ? `<button class="btn ghost" data-act="tab" data-arg="sounds">Autres sons</button><button class="btn" data-act="snd" data-arg="${q.id}">Revoir la leçon</button>` : q.mode === "theme" ? `<button class="btn ghost" data-act="theme" data-arg="${q.id}">Terminé</button><button class="btn" data-act="thflash" data-arg="${q.id}">Flashcards du thème</button>` : q.mode === "conj" ? `<button class="btn ghost" data-act="tab" data-arg="conj">Terminé</button><button class="btn" data-act="conjgo">Nouvelle série</button>` : `<button class="btn" data-act="tab" data-arg="${q.mode === "story" ? "talk" : "review"}">Terminé</button>`}</div></div>`;
   window.scrollTo(0, 0);
   if (score >= 80 || fresh.length) confetti();
 }
@@ -1109,27 +1113,28 @@ R.ctab = i => {
   <div class="sec" style="margin-top:6px"><h1 style="margin:0">${esc(v[0])}</h1>${sayBtn(v[0])}</div><p class="mute">${esc(v[1])}</p>
   <div class="ctabs">${CJ.tenses.map(([k, n]) => { const f = CJ.conj(v, k); return `<div class="card ctab"><h3>${esc(n)}</h3>${f.map((x, j) => `<div class="cf"><span>${esc(cjPron(CJ.persons[j]))}</span><b>${esc(x)}</b>${sayBtn(x)}</div>`).join("")}</div>`; }).join("")}</div>`;
 };
-function startConj() {
+function conjItems(N) {
   const items = [];
   if (S.lang !== "es") {
-    const vs = shuffle(CJ.en).slice(0, 12);
+    const vs = shuffle(CJ.en).slice(0, N);
     vs.forEach(([b, p, pp, f], k) => {
       const usePP = k % 2 === 1, raw = usePP ? pp : p, ans = raw.split(/ \/ |\|/), lab = usePP ? "Participe passé" : "Prétérit";
       if (k % 3 === 2) { const others = shuffle(CJ.en.filter(x => x[0] !== b)).slice(0, 2).map(x => (usePP ? x[2] : x[1]).split(/ \/ |\|/)[0]); const bad = usePP ? p.split(/ \/ |\|/)[0] : b + "ed"; const opts = [...new Set([ans[0], bad, ...others])].slice(0, 4); items.push({ k: "mcq", ins: `${lab} de « ${b} » (${f})`, q: b, opts: shuffle(opts), ans: ans[0], say: ans[0] }); }
       else items.push({ k: "type", ins: `${lab} de « ${b} »`, q: `${b} · ${f}`, ans, say: ans[0], strict: true });
     });
-    return startQuiz({ mode: "conj", items });
+    return items;
   }
   const ts = S.set.ct || ["pres"];
-  for (let k = 0; k < 12; k++) {
+  for (let k = 0; k < N; k++) {
     const v = pick(CJ.verbs), t = pick(ts), p = Math.floor(Math.random() * 6), forms = CJ.conj(v, t), ans = forms[p], tn = CJ.tenses.find(x => x[0] === t)[1];
     if (k % 3 === 2) {
       const pool = [...new Set([...forms, ...CJ.tenses.map(([x]) => CJ.conj(v, x)[p])])].filter(x => x !== ans);
       items.push({ k: "mcq", ins: `${tn} · ${v[0]} (${v[1]})`, q: cjPron(CJ.persons[p]) + " …", opts: shuffle([ans, ...shuffle(pool).slice(0, 3)]), ans, say: ans });
     } else items.push({ k: "type", ins: `Conjuguez ${{ pres: "au présent", indef: "au passé simple (indefinido)", imperf: "à l'imparfait", fut: "au futur", cond: "au conditionnel", subj: "au subjonctif présent" }[t]}`, q: `${cjPron(CJ.persons[p])} · ${v[0]} (${v[1]})`, ans: [ans], say: ans, strict: true });
   }
-  startQuiz({ mode: "conj", items });
+  return items;
 }
+function startConj() { startQuiz({ mode: "conj", items: conjItems(12) }); }
 
 /* ---------- courses (tracks), writing, mastery ---------- */
 const trPct = t => t.units.reduce((s, u) => s + unitPct(u.id), 0) / t.units.length;
@@ -1198,6 +1203,73 @@ function masteryCard() {
   <div class="mleg"><span><i style="background:var(--ok)"></i><b>${m}</b> maîtrisés</span><span><i style="background:var(--c)"></i><b>${b}</b> en cours</span><span><i style="background:color-mix(in srgb,var(--c) 30%,var(--card))"></i><b>${a}</b> nouveaux</span></div>
   <p class="mute" style="font-size:13px;margin:10px 0 0">Un élément est maîtrisé quand vous l'avez retrouvé sans erreur à 16 jours d'écart ou plus.</p></div>`;
 }
+
+/* ---------- daily session, reader, skills ---------- */
+function startSession() {
+  const items = [], used = new Set();
+  dueCards().slice(0, 8).forEach(([id]) => { const it = cardItem(id); if (it) { items.push(it); used.add(id); } });
+  hardCards().filter(([id]) => !used.has(id)).slice(0, 2).forEach(([id]) => { const it = cardItem(id); if (it) { items.push(it); used.add(id); } });
+  const fresh = [], srcs = [...L().units.filter(u => unitPct(u.id) > 0), ...L().units, ...(TH[S.lang] || [])];
+  for (const u of srcs) { for (let i = 0; i < u.v.length && fresh.length < 3; i++) { const id = `${u.id}:v${i}`; if (!P().cards[id] && !fresh.some(f => f[2] === id)) fresh.push([u, i, id]); } if (fresh.length >= 3) break; }
+  const pool = srcs.slice(0, 3).flatMap(u => u.v);
+  fresh.forEach(([u, i, id]) => items.splice(Math.min(items.length, 2), 0, Object.assign(vocabItem(u, i, 0, pool, id), { ins: "Nouveau mot · que signifie…" })));
+  fresh.forEach(([u, i, id]) => items.push(vocabItem(u, i, 1, pool, id)));
+  if (CJ.verbs.length) items.push(...conjItems(2));
+  const sents = Object.keys(P().cards).filter(x => x.includes(":s"));
+  if (sents.length) { const it = cardItem(pick(sents), true); if (it) items.push(it); }
+  if (micOK() && sents.length) { const tx = cardText(pick(sents)); if (tx) items.push({ k: "speak", ins: "Lisez la phrase à voix haute", q: tx[0], ans: [tx[0]], say: tx[0] }); }
+  startQuiz({ mode: "session", items, newIds: fresh.map(f => f[2]) });
+}
+const SKN = [["voc", "Vocabulaire", "cards", "flashall"], ["gram", "Grammaire", "book", "memo"], ["ecoute", "Compréhension orale", "ear", "dictee"], ["ecrit", "Expression écrite", "pen", "write"], ["oral", "Expression orale", "mic", "pron"]];
+function skillOf(it) {
+  if (it.k === "speak") return "oral";
+  if (it.dict || it.listen) return "ecoute";
+  if (it.cloze || it.k === "order" || it.strict || (q && q.mode === "conj")) return "gram";
+  if (it.k === "type") return /Traduisez/.test(it.ins) ? "ecrit" : "voc";
+  return "voc";
+}
+function skillAdd(it, ok) { const k = skillOf(it), sk = P().sk = P().sk || {}, r = sk[k] = sk[k] || [0, 0]; r[1]++; if (ok) r[0]++; }
+function skillCard() {
+  const sk = P().sk || {}; if (!Object.keys(sk).length) return "";
+  const rows = SKN.map(([k, n, ic, act]) => { const r = sk[k] || [0, 0]; return { k, n, ic, act, p: r[1] ? Math.round(r[0] / r[1] * 100) : null, c: r[1] }; });
+  const weak = rows.filter(r => r.c >= 5).sort((a, b) => a.p - b.p)[0], zero = rows.find(r => !r.c);
+  const go2 = r => ({ flashall: `data-act="flashall"`, memo: `data-act="tab" data-arg="memo"`, dictee: `data-act="dictee"`, write: `data-act="tab" data-arg="write"`, pron: `data-act="tab" data-arg="pron"` })[r.act];
+  const tip = weak && weak.p < 85 ? weak : zero;
+  return `<div class="sec"><h2>Compétences</h2><span class="pill">${esc(L().name)}</span></div>
+  <div class="card">${rows.map(r => `<div class="qrow"><span class="qi">${I[r.ic]}</span><div><b>${r.n}</b><div class="bar"><i style="width:${r.p || 0}%"></i></div></div><small>${r.p == null ? "—" : r.p + " %"}</small></div>`).join("")}
+  ${tip ? `<div class="tip" style="margin-top:12px">${I.bulb}<p><b>${tip.c ? `Point à travailler : ${tip.n.toLowerCase()}` : `Pas encore travaillé : ${tip.n.toLowerCase()}`}</b><br>${tip.c ? `${tip.p} % de bonnes réponses du premier coup.` : "Essayez-le pour équilibrer vos compétences."}</p><button class="btn ghost" style="flex:none" ${go2(tip)}>S'y mettre</button></div>` : ""}
+  <p class="mute" style="font-size:13px;margin:10px 0 0">Taux de bonnes réponses du premier coup, par type d'exercice.</p></div>`;
+}
+const rdSent = x => x.split(/\n+/).flatMap(p => p.match(/[^.!?…]+[.!?…]*["»”)]*\s*/g) || []).map(t => t.trim()).filter(Boolean);
+R.reader = () => {
+  const l = P().rd || [];
+  return `<button class="back" data-act="tab" data-arg="talk">${I.back}Pratique</button><h1>Lecteur</h1>
+  <p class="mute">Collez n'importe quel texte en ${esc(L().name.toLowerCase())} : un article, une chanson, un message reçu. L'app le lit à voix haute phrase par phrase, et vous touchez les mots pour les comprendre ou les ajouter à votre carnet.</p>
+  <div class="card" style="margin:12px 0 18px"><input class="inp" id="rdt" placeholder="Titre (facultatif)" autocomplete="off" style="margin-bottom:10px">
+  <textarea class="inp wrt" id="rdx" lang="${S.lang}" spellcheck="false" placeholder="Collez votre texte ici…" style="min-height:140px;height:140px"></textarea>
+  <button class="btn full" style="margin-top:10px" data-act="rdadd">Lire ce texte</button></div>
+  ${l.length ? `<div class="sec"><h2>Mes textes</h2><span class="pill">${l.length}</span></div><div class="list">${l.map((x, i) => `<div class="li"><span class="ic">${I.book}</span><button style="flex:1;text-align:left;min-width:0" data-act="rd" data-arg="${i}"><b>${esc(x.t)}</b><span>${rdSent(x.x).length} phrases · ${countW(x.x)} mots</span></button><button class="say" data-act="rddel" data-arg="${i}" aria-label="Supprimer">${I.x}</button></div>`).join("")}</div>` : ""}`;
+};
+R.rd = i => {
+  const x = (P().rd || [])[+i]; if (!x) return R.reader();
+  const ss = rdSent(x.x);
+  return `<button class="back" data-act="tab" data-arg="reader">${I.back}Lecteur</button><h1 style="margin:8px 0 12px">${esc(x.t)}</h1>
+  <div class="row" style="margin-bottom:10px">${TTS ? `<button class="btn" data-act="rdplay" id="rdp">${I.say}Tout écouter</button>` : ""}</div>
+  <p class="mute" style="font-size:14px">Touchez un mot pour l'entendre et voir sa traduction s'il est dans le lexique, sinon pour l'ajouter à votre carnet.</p>
+  <div class="card" style="padding:8px 12px">${ss.map((t, n) => `<div class="sl" id="sl${n}">${sayBtn(t)}<div><p>${t.split(/(\s+)/).map(w => w.trim() ? `<span class="w" data-act="word" data-arg="${esc(w)}">${esc(w)}</span>` : w).join("")}</p></div></div>`).join("")}</div>`;
+};
+async function rdPlay() {
+  const x = (P().rd || [])[+arg]; if (!x) return; const ss = rdSent(x.x), tok = ++SP.tok, b = $("#rdp"); SP.rdOn = true;
+  if (b) b.innerHTML = I.no + "Arrêter";
+  for (let n = 0; n < ss.length; n++) {
+    if (tok !== SP.tok || view !== "rd") return;
+    document.querySelectorAll(".sl.on").forEach(e => e.classList.remove("on"));
+    const el = $("#sl" + n); if (el) { el.classList.add("on"); el.scrollIntoView({ block: "center", behavior: RM ? "auto" : "smooth" }); }
+    await utter(ss[n]); await wait(350);
+  }
+  if (tok === SP.tok) rdStop();
+}
+function rdStop() { SP.tok++; SP.rdOn = false; try { speechSynthesis.cancel(); } catch (e) {} document.querySelectorAll(".sl.on").forEach(e => e.classList.remove("on")); const b = $("#rdp"); if (b) b.innerHTML = I.say + "Tout écouter"; }
 
 /* ---------- difficult sounds ---------- */
 const SN = window.SOUNDS || {};
@@ -1423,6 +1495,7 @@ R.talk = () => {
   const ws = WR[S.lang] || [], wd = P().wr || {};
   return `<h1>Pratique</h1>
   ${ws.length ? `<button class="mode" style="width:100%;margin-bottom:6px" data-act="tab" data-arg="write"><span class="ic">${I.pen}</span><div><b>Écriture guidée</b><span>${ws.filter(x => wd[x.id] && wd[x.id].done).length}/${ws.length} textes écrits · des sujets pour s'exprimer, avec un texte modèle</span></div></button>` : ""}
+  <button class="mode" style="width:100%;margin-bottom:6px" data-act="tab" data-arg="reader"><span class="ic">${I.book}</span><div><b>Lecteur</b><span>Collez un article, des paroles, un message : écoutez-le et touchez les mots</span></div></button>
   <div class="sec"><h2>Histoires</h2><span class="pill">${sts.filter(x => st[x.id] != null).length}/${sts.length}</span></div>
   <div class="list">${sts.map(x => { const d = st[x.id] != null; return `<button class="li${d ? " ok" : ""}" data-act="story" data-arg="${x.id}"><span class="ic">${d ? I.ok : I.book}</span><div><b>${esc(x.t)}</b><span>${x.lv} · ${esc(x.fr)}${d ? ` · ${st[x.id]} %` : ""}</span></div></button>`; }).join("")}</div>
   <div class="sec"><h2>Oral</h2></div>
@@ -1445,6 +1518,7 @@ R.stats = () => {
   return `<h1>Progrès</h1>
   <div class="kpis"><div class="kpi"><b>${S.xp}</b><span>points au total</span></div><div class="kpi"><b>${streak()}</b><span>jours d'affilée</span></div><div class="kpi"><b>${goals}</b><span>objectifs atteints</span></div>
   ${Object.keys(C).map(k => `<div class="kpi"><b>${words(k)}</b><span>mots en ${C[k].name.toLowerCase()}</span></div>`).join("")}</div>
+  ${skillCard()}
   ${masteryCard()}
   <div class="sec"><h2>Activité</h2><span class="pill">${weeks} semaines</span></div>
   <div class="card"><div class="heat">${cells.join("")}</div><div class="legend">Moins <i style="background:var(--line)"></i><i style="background:color-mix(in srgb,var(--c) 35%,var(--card))"></i><i style="background:color-mix(in srgb,var(--c) 65%,var(--card))"></i><i style="background:var(--c)"></i> Objectif atteint</div></div>
@@ -1554,11 +1628,16 @@ const A = {
   mic: (_, b) => { const t = b.dataset.t, el = document.getElementById(t); if (el) micStart(el, b, t === "pr" ? pronDone : t === "sp" ? v => { if (q.done || !v.trim()) return; const best = Math.max(...q.cur.ans.map(a => similar(v, a))); answer(best >= 0.75, q.cur.ans[0], `Compris : « ${v} »`); } : null); },
   skipsp: () => { if (q.done) return; q.n = Math.max(1, q.n - 1); q.items.splice(q.i, 1); q.i--; next(); },
   next: () => next(), redo: () => startUnitQuiz(q.id),
-  quit: () => { clearInterval(chronoT); q.mode === "story" ? go("story", q.id) : q.mode === "theme" ? go("theme", q.id) : q.mode === "sound" ? go("sound", q.id) : q.mode === "conj" ? go("conj") : q.mode === "unit" ? go("unit", q.id) : ["place", "exam"].includes(q.mode) ? go("home") : go("review"); },
+  quit: () => { clearInterval(chronoT); q.mode === "session" ? go("home") : q.mode === "story" ? go("story", q.id) : q.mode === "theme" ? go("theme", q.id) : q.mode === "sound" ? go("sound", q.id) : q.mode === "conj" ? go("conj") : q.mode === "unit" ? go("unit", q.id) : ["place", "exam"].includes(q.mode) ? go("home") : go("review"); },
   story: id => go("story", id),
   theme: id => go("theme", id),
+  session: () => startSession(),
+  rdadd: () => { const x = ($("#rdx") || {}).value || "", t = (($("#rdt") || {}).value || "").trim(); if (x.trim().length < 3) return toast("Collez d'abord un texte."); const l = P().rd = P().rd || []; l.unshift({ t: t || x.trim().split(/\s+/).slice(0, 5).join(" ") + "…", x: x.trim(), at: Date.now() }); save(); go("rd", 0); },
+  rddel: i => { const l = P().rd || []; l.splice(+i, 1); save(); go("reader"); },
+  rdplay: () => { if (SP.rdOn) { rdStop(); } else rdPlay(); },
   track: id => go("track", id),
   wr: id => go("wr", id),
+  rd: i => go("rd", +i),
   wrdone: id => { const w = findWr(id), t = ($("#wrt") || {}).value || ""; if (countW(t) < 5) return toast("Écrivez d'abord quelques phrases."); const o = P().wr = P().wr || {}, first = !(o[id] && o[id].done); o[id] = { t, done: 1 }; save(); if (first) addXP(30); qev("write"); go("wr", id); badgeToast(); },
   wredit: id => { const o = P().wr = P().wr || {}; if (o[id]) o[id].done = 0; save(); go("wr", id); },
   snd: id => go("sound", id),
