@@ -192,6 +192,8 @@ body.focus #nav{display:none}body.focus main{padding-bottom:calc(160px + var(--s
 .bub small{display:block;font-size:14px;opacity:.75;margin-top:2px}
 .bub.n{align-self:flex-start;background:var(--card);box-shadow:var(--sh);border-bottom-left-radius:6px}
 .bub.m{align-self:flex-end;background:var(--c);color:#fff;border-bottom-right-radius:6px}
+.pass{white-space:pre-wrap;font-size:16px;line-height:1.55;margin-bottom:14px;max-height:42vh;overflow:auto}
+.lisp{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}.lisp .btn{flex:1 1 auto}
 .bub.ok{align-self:flex-end;background:color-mix(in srgb,var(--ok) 14%,var(--card));color:var(--ink);font-size:15px}
 .rpo{flex-direction:column;align-items:flex-start;gap:2px;font-size:17px}.rpo small{font-size:14px;font-weight:600;color:var(--mute)}
 .rpend .stars{font-size:34px;color:#f5b301;letter-spacing:4px}.rpend .stars i{font-style:normal;color:var(--line)}
@@ -389,6 +391,8 @@ button,.btn,.opt,.tok,.mode,.li,.tile,.pnode .info,.say,.x,.back,.choice button,
 <script src="content-tracks2.js"></script>
 <script src="content-write.js"></script>
 <script src="content-roles.js"></script>
+<script src="content-listen.js"></script>
+<script src="content-mock.js"></script>
 <script src="plus-en1.js"></script>
 <script src="plus-es1.js"></script>
 <script src="plus-tr.js"></script>
@@ -532,7 +536,7 @@ function mergeState(a, b) {
     for (const id in y.u || {}) { const p = x.u[id], q2 = y.u[id]; x.u[id] = p ? { g: mx(p.g, q2.g), v: mx(p.v, q2.v), x: mx(p.x, q2.x), d: mx(p.d, q2.d) } : q2; }
     for (const id in y.cards || {}) if (!x.cards[id]) x.cards[id] = y.cards[id];
     if (y.my) { x.my = x.my || []; for (let i = 0; i < y.my.length; i++) if (x.my[i] === undefined) x.my[i] = y.my[i]; }
-    ["st", "ex", "rp", "rpf"].forEach(k => { if (y[k]) { x[k] = x[k] || {}; for (const id in y[k]) x[k][id] = mx(x[k][id], y[k][id]); } });
+    ["st", "ex", "rp", "rpf", "lis"].forEach(k => { if (y[k]) { x[k] = x[k] || {}; for (const id in y[k]) x[k][id] = mx(x[k][id], y[k][id]); } });
     if (y.best) x.best = mx(x.best, y.best);
     if (!x.start && y.start) x.start = y.start;
   }
@@ -712,8 +716,8 @@ function header() {
   document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.arg === S.lang));
   $("#streak").textContent = streak();
   const n = dueCards().length, b = $("#due"); b.hidden = !n; b.textContent = n;
-  const hm = q && ["unit", "place", "exam", "session"].includes(q.mode), tk = q && (q.mode === "story" || q.mode === "sound"), th = q && q.mode === "theme";
-  let cur = { unit: "home", grammar: "home", vocab: "home", quiz: hm ? "home" : tk ? "talk" : th ? "lex" : "review", done: hm ? "home" : tk ? "talk" : th ? "lex" : "review", flash: F && F.from === "unit" ? "home" : F && F.from === "theme" ? "lex" : "review", conj: "review", ctab: "review", reader: "talk", rd: "talk", track: "cours", write: "talk", wr: "talk", theme: "lex", sounds: "talk", sound: "talk", dialog: "talk", roles: "talk", role: "talk", memo: "review", story: "talk", audio: "talk", pron: "talk", notebook: "review" }[view] || view;
+  const hm = q && ["unit", "place", "exam", "session"].includes(q.mode), tk = q && (q.mode === "story" || q.mode === "sound" || q.mode === "lis"), th = q && q.mode === "theme";
+  let cur = { unit: "home", grammar: "home", vocab: "home", quiz: hm ? "home" : tk ? "talk" : th ? "lex" : "review", done: hm ? "home" : tk ? "talk" : th ? "lex" : "review", flash: F && F.from === "unit" ? "home" : F && F.from === "theme" ? "lex" : "review", conj: "review", ctab: "review", reader: "talk", rd: "talk", track: "cours", write: "talk", wr: "talk", theme: "lex", sounds: "talk", sound: "talk", dialog: "talk", roles: "talk", role: "talk", listen: "talk", lis: "talk", memo: "review", story: "talk", audio: "talk", pron: "talk", notebook: "review" }[view] || view;
   const tid = ["quiz", "done"].includes(view) ? q && q.id : view === "dialog" ? D && D.id : arg;
   if (["unit", "grammar", "vocab", "quiz", "done", "dialog", "flash"].includes(view) && trackOf(view === "flash" ? F && F.ret : tid)) cur = "cours";
   document.querySelectorAll("#nav button").forEach(x => x.toggleAttribute("aria-current", false));
@@ -721,7 +725,7 @@ function header() {
   try { document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.documentElement).getPropertyValue("--c").trim(); } catch (e) {}
 }
 function go(v, a) {
-  if (["story", "audio", "pron", "rd"].includes(view)) { SP.tok++; AU.on = false; AU.tok++; try { speechSynthesis.cancel(); } catch (e) {} }
+  if (["story", "audio", "pron", "rd", "lis"].includes(view)) { SP.tok++; AU.on = false; AU.tok++; try { speechSynthesis.cancel(); } catch (e) {} }
   view = v; arg = a; fbHide(); if (micRun) micRun.stop();
   document.body.classList.toggle("focus", ["quiz", "dialog", "flash", "pron", "role"].includes(v));
   V.innerHTML = (R[v] || R.home)(a); header();
@@ -870,15 +874,31 @@ function startChrono() {
   if (pool.length < 12) { const us = L().units.filter(u => unitPct(u.id) > 0); (us.length ? us : L().units.slice(0, 2)).forEach(u => u.v.forEach((_, i) => pool.push([u, i]))); }
   const voc = pool.map(([u, i]) => u.v[i]);
   const items = []; for (let n = 0; n < 80; n++) { const [u, i] = pick(pool); items.push(vocabItem({ v: u.v }, i, pick([0, 1]), voc)); }
-  startQuiz({ mode: "chrono", items, noretry: true, end: Date.now() + 60000 });
+  startQuiz({ mode: "chrono", items, noretry: true, end: Date.now() + 60000, dur: 60000 });
+  runTimer();
+}
+function fmtLeft() { const l = Math.max(0, Math.ceil((q.end - Date.now()) / 1000)); return q.dur > 60000 ? `${Math.floor(l / 60)}:${String(l % 60).padStart(2, "0")}` : l + " s"; }
+function runTimer() {
   clearInterval(chronoT);
   chronoT = setInterval(() => {
-    if (view !== "quiz" || !q || q.mode !== "chrono") return clearInterval(chronoT);
+    if (view !== "quiz" || !q || !q.end) return clearInterval(chronoT);
     const left = Math.ceil((q.end - Date.now()) / 1000), t = $("#timer");
-    if (t) { t.textContent = Math.max(0, left) + " s"; t.classList.toggle("low", left <= 10); }
-    const b = V.querySelector(".qtop .bar i"); if (b) b.style.width = Math.min(100, Math.round((1 - (q.end - Date.now()) / 60000) * 100)) + "%";
-    if (left <= 0) { clearInterval(chronoT); fbHide(); finishQuiz(); }
+    if (t) { t.textContent = fmtLeft(); t.classList.toggle("low", left <= (q.dur > 60000 ? 60 : 10)); }
+    if (q.mode === "chrono") { const b = V.querySelector(".qtop .bar i"); if (b) b.style.width = Math.min(100, Math.round((1 - (q.end - Date.now()) / 60000) * 100)) + "%"; }
+    if (left <= 0) { clearInterval(chronoT); q.timeout = 1; fbHide(); finishQuiz(); }
   }, 250);
+}
+const MK = window.MOCK || {};
+function startMock() {
+  const M = MK[S.lang]; if (!M) return;
+  const items = [];
+  shuffle(M.qr).slice(0, 10).forEach(([a, ok, ...bad]) => items.push(TTS ? { k: "mcq", ins: "Compréhension orale · Écoutez et choisissez la meilleure réponse", listen: a, opts: shuffle([ok, ...bad]), ans: ok, sec: "L", note: a }
+    : { k: "mcq", ins: "Compréhension orale · Choisissez la meilleure réponse", q: a, opts: shuffle([ok, ...bad]), ans: ok, sec: "L" }));
+  shuffle(M.rd).slice(0, 3).forEach(r => r.q.forEach(([qq, ok, ...bad]) => items.push({ k: "mcq", ins: "Compréhension écrite · " + r.t, pass: r.txt, q: qq, opts: shuffle([ok, ...bad]), ans: ok, sec: "R" })));
+  const us = L().units.filter(u => ["B1", "B2"].includes(lvOf(u)));
+  shuffle(us.flatMap(u => u.c)).slice(0, 11).forEach(c => items.push(Object.assign(clozeItem(c), { sec: "G", ins: "Grammaire et vocabulaire · Complétez la phrase" })));
+  startQuiz({ mode: "mock", items, noretry: true, secs: {}, end: Date.now() + M.min * 60000, dur: M.min * 60000 });
+  runTimer();
 }
 function grade(card, ok) {
   if (!card) return;
@@ -895,7 +915,7 @@ R.quiz = () => {
   let body = "";
   if (it.k === "mcq") {
     const prompt = it.q ? (it.cloze ? esc(it.q).replace("___", '<span class="blank">&nbsp;</span>') : esc(it.q)) : "";
-    body = `${it.listen ? `<button class="listen" data-act="speak" data-t="${esc(it.listen)}" aria-label="Réécouter">${I.say}</button>` : `<div class="prompt">${prompt}${it.say && !it.cloze && it.q === it.say ? sayBtn(it.say) : ""}</div>`}
+    body = `${it.pass ? `<div class="card pass">${esc(it.pass)}</div>` : ""}${it.listen ? `<button class="listen" data-act="speak" data-t="${esc(it.listen)}" aria-label="Réécouter">${I.say}</button>` : `<div class="prompt">${prompt}${it.say && !it.cloze && it.q === it.say ? sayBtn(it.say) : ""}</div>`}
     <div class="opts${it.opts.every(o => o.length < 22) ? " g2" : ""}">${it.opts.map((o, n) => `<button class="opt" data-act="opt" data-arg="${n}"><kbd>${n + 1}</kbd>${esc(o)}</button>`).join("")}</div>`;
   } else if (it.k === "order") {
     body = `<div class="prompt">${esc(it.q)}</div><div class="zone" id="zone" aria-live="polite"></div>
@@ -916,12 +936,13 @@ R.quiz = () => {
     <div class="col">${q.m.right.map((r, n) => `<button class="opt" data-act="mr" data-arg="${n}">${esc(r)}</button>`).join("")}</div></div>`;
   }
   if (it.listen) setTimeout(() => speak(it.listen), 250);
-  return `<div class="qtop"><button class="x" data-act="quit" aria-label="Quitter">${I.x}</button><div class="bar"><i style="width:${pct}%"></i></div>${q.mode === "chrono" ? `<span class="pill timer" id="timer">${Math.max(0, Math.ceil((q.end - Date.now()) / 1000))} s</span>` : `<span class="pill">${q.good}/${q.n}</span>`}</div>
+  return `<div class="qtop"><button class="x" data-act="quit" aria-label="Quitter">${I.x}</button><div class="bar"><i style="width:${pct}%"></i></div>${q.end ? `<span class="pill timer" id="timer">${fmtLeft()}</span>` : `<span class="pill">${q.good}/${q.n}</span>`}</div>
   <p class="ins">${q.mode === "place" && it.lv ? `<span class="pill" style="margin-right:6px">${it.lv}</span>` : ""}${esc(it.ins)}</p>${body}`;
 };
 function answer(ok, correct, note) {
   if (q.done) return; q.done = true;
   const it = q.cur;
+  if (it.sec && q.secs) { const r = q.secs[it.sec] = q.secs[it.sec] || [0, 0]; r[1]++; if (ok) r[0]++; }
   if (it.lv && q.lvs) { const r = q.lvs[it.lv] = q.lvs[it.lv] || [0, 0]; r[1]++; if (ok) r[0]++; }
   if (!it.retry) skillAdd(it, ok);
   if (ok) { if (!it.retry) q.good++; addXP(it.retry ? 5 : q.mode === "chrono" ? 3 : 10); qev("good"); if (q.mode === "conj") qev("conj"); }
@@ -948,7 +969,8 @@ function finishQuiz() {
   const score = Math.round(q.good / q.n * 100);
   const nc0 = Object.keys(P().cards).length;
   qev("quiz"); if (score === 100) qev("perfect"); if (["due", "free", "hard", "dict", "session"].includes(q.mode)) qev("rev"); if (q.mode === "story") qev("story"); if (q.mode === "sound") qev("sound");
-  if (q.mode === "place" || q.mode === "exam" || q.mode === "chrono") return finishSpecial(score);
+  if (q.mode === "lis") qev("lis");
+  if (q.mode === "place" || q.mode === "exam" || q.mode === "chrono" || q.mode === "mock") return finishSpecial(score);
   if (q.mode === "unit") {
     const u = findUnit(q.id), p = UP(q.id); p.x = Math.max(p.x, score);
     u.v.forEach((_, i) => { const id = `${u.id}:v${i}`; if (!P().cards[id]) P().cards[id] = q.errs && q.errs[id] ? { b: 0, d: today() + 1, e: q.errs[id] } : { b: 1, d: today() + 1 }; });
@@ -957,6 +979,7 @@ function finishQuiz() {
   if (q.mode === "theme") findTheme(q.id).v.forEach((_, i) => { const id = `${q.id}:v${i}`; if (!P().cards[id]) P().cards[id] = q.errs && q.errs[id] ? { b: 0, d: today() + 1, e: q.errs[id] } : { b: 1, d: today() + 1 }; });
   if (q.mode === "conj") { P().cj = (P().cj || 0) + q.good; }
   if (q.mode === "session") { (q.newIds || []).forEach(id => { if (!P().cards[id]) P().cards[id] = q.errs && q.errs[id] ? { b: 0, d: today() + 1, e: q.errs[id] } : { b: 1, d: today() + 1 }; }); P().sd = today(); }
+  if (q.mode === "lis") { const ls = P().lis = P().lis || {}; ls[q.id] = Math.max(ls[q.id] || 0, score); }
   if (q.mode === "sound") { const sn = P().snd = P().snd || {}; sn[q.id] = Math.max(sn[q.id] || 0, score); }
   if (Object.keys(P().cards).length > nc0) qev("new", Object.keys(P().cards).length - nc0);
   if (q.mode === "story") { const st = P().st = P().st || {}; st[q.id] = Math.max(st[q.id] || 0, score); }
@@ -967,10 +990,10 @@ function finishQuiz() {
   view = "done"; arg = q.id; header(); document.body.classList.remove("focus");
   V.innerHTML = `<div class="fin">${scoreRing(score / 100, score + " %")}
   <h1>${score === 100 ? "Sans faute !" : score >= 80 ? "Excellent travail !" : score >= 60 ? "Très bien !" : "Continuez, ça rentre !"}</h1>
-  <p class="mute">${q.mode === "unit" ? "Les mots et phrases de l'unité rejoignent vos révisions." : q.mode === "story" ? "Histoire terminée. Touchez les mots inconnus pour les ajouter à vos révisions." : q.mode === "theme" ? "Les mots du thème rejoignent vos révisions." : q.mode === "session" ? "Séance du jour terminée. Vos révisions sont à jour et de nouveaux mots vous attendent demain." : q.mode === "sound" ? "Réécoutez les paires qui vous ont piégé, puis refaites l'exercice dans quelques jours." : q.mode === "conj" ? "Relancez une série : les formes reviennent au hasard, la régularité fait la différence." : "Vos révisions sont à jour."}</p>
+  <p class="mute">${q.mode === "unit" ? "Les mots et phrases de l'unité rejoignent vos révisions." : q.mode === "story" ? "Histoire terminée. Touchez les mots inconnus pour les ajouter à vos révisions." : q.mode === "theme" ? "Les mots du thème rejoignent vos révisions." : q.mode === "session" ? "Séance du jour terminée. Vos révisions sont à jour et de nouveaux mots vous attendent demain." : q.mode === "lis" ? "Réécoutez l'audio en lisant la transcription : c'est là que l'oreille progresse le plus." : q.mode === "sound" ? "Réécoutez les paires qui vous ont piégé, puis refaites l'exercice dans quelques jours." : q.mode === "conj" ? "Relancez une série : les formes reviennent au hasard, la régularité fait la différence." : "Vos révisions sont à jour."}</p>
   <div class="stats"><div><b>+${q.xp}</b><span>points</span></div><div><b>${q.good}/${q.n}</b><span>du premier coup</span></div><div><b>${secs >= 60 ? Math.round(secs / 60) + " min" : secs + " s"}</b><span>durée</span></div></div>
   ${fresh.map(id => { const b = BADGES.find(x => x[0] === id); return `<div class="tip" style="margin-bottom:10px;text-align:left">${I.trophy}<p><b>Nouveau badge : ${esc(b[1])}</b> · ${esc(b[2])}</p></div>`; }).join("")}
-  <div class="row" style="justify-content:center;margin-top:18px">${q.mode === "unit" ? `<button class="btn ghost" data-act="redo">Recommencer</button><button class="btn" data-act="step" data-arg="d">Passer au dialogue</button>` : q.mode === "session" ? `<button class="btn" data-act="tab" data-arg="home">Terminé</button>` : q.mode === "sound" ? `<button class="btn ghost" data-act="tab" data-arg="sounds">Autres sons</button><button class="btn" data-act="snd" data-arg="${q.id}">Revoir la leçon</button>` : q.mode === "theme" ? `<button class="btn ghost" data-act="theme" data-arg="${q.id}">Terminé</button><button class="btn" data-act="thflash" data-arg="${q.id}">Flashcards du thème</button>` : q.mode === "conj" ? `<button class="btn ghost" data-act="tab" data-arg="conj">Terminé</button><button class="btn" data-act="conjgo">Nouvelle série</button>` : `<button class="btn" data-act="tab" data-arg="${q.mode === "story" ? "talk" : "review"}">Terminé</button>`}</div></div>`;
+  <div class="row" style="justify-content:center;margin-top:18px">${q.mode === "unit" ? `<button class="btn ghost" data-act="redo">Recommencer</button><button class="btn" data-act="step" data-arg="d">Passer au dialogue</button>` : q.mode === "session" ? `<button class="btn" data-act="tab" data-arg="home">Terminé</button>` : q.mode === "lis" ? `<button class="btn ghost" data-act="tab" data-arg="listen">Autres audios</button><button class="btn" data-act="lis" data-arg="${q.id}">Réécouter</button>` : q.mode === "sound" ? `<button class="btn ghost" data-act="tab" data-arg="sounds">Autres sons</button><button class="btn" data-act="snd" data-arg="${q.id}">Revoir la leçon</button>` : q.mode === "theme" ? `<button class="btn ghost" data-act="theme" data-arg="${q.id}">Terminé</button><button class="btn" data-act="thflash" data-arg="${q.id}">Flashcards du thème</button>` : q.mode === "conj" ? `<button class="btn ghost" data-act="tab" data-arg="conj">Terminé</button><button class="btn" data-act="conjgo">Nouvelle série</button>` : `<button class="btn" data-act="tab" data-arg="${q.mode === "story" ? "talk" : "review"}">Terminé</button>`}</div></div>`;
   window.scrollTo(0, 0);
   if (score >= 80 || fresh.length) confetti();
 }
@@ -983,6 +1006,28 @@ function finishSpecial(score) {
     title = q.good > prev ? "Nouveau record !" : "Temps écoulé !";
     text = `${q.good} bonne${q.good > 1 ? "s" : ""} réponse${q.good > 1 ? "s" : ""} en 60 secondes${prev ? ` · record précédent : ${prev}` : ""}.`;
     btns = `<button class="btn ghost" data-act="tab" data-arg="review">Terminé</button><button class="btn" data-act="chrono">Rejouer</button>`;
+  } else if (q.mode === "mock") {
+    const tot = {}; q.items.forEach(it => { if (it.sec) (tot[it.sec] = tot[it.sec] || [0, 0])[1]++; });
+    for (const k in tot) tot[k][0] = ((q.secs || {})[k] || [0])[0];
+    const pc = r => r && r[1] ? r[0] / r[1] * 100 : 0, lp = pc(tot.L), rr = [(tot.R || [0, 0])[0] + (tot.G || [0, 0])[0], (tot.R || [0, 0])[1] + (tot.G || [0, 0])[1]], rp = pc(rr);
+    const mk = P().mk = P().mk || {}; mk.n = (mk.n || 0) + 1;
+    const sc = p => Math.round((5 + 4.9 * p) / 5) * 5;
+    let est;
+    if (S.lang === "en") {
+      const total = sc(lp) + sc(rp); est = total >= 945 ? "C1" : total >= 785 ? "B2" : total >= 550 ? "B1" : total >= 225 ? "A2" : "A1";
+      mk.best = Math.max(mk.best || 0, total);
+      ring = scoreRing(total / 990, String(total)); title = `Score estimé : ${total} / 990`;
+      text = `Écoute ${sc(lp)} / 495 · Lecture ${sc(rp)} / 495 · Niveau estimé : ${est}${mk.best > total ? ` · Meilleur score : ${mk.best}` : ""}`;
+    } else {
+      const apto = lp >= 60 && rp >= 60; est = score >= 90 ? "B2" : score >= 60 ? "B1" : score >= 40 ? "A2" : "A1";
+      mk.best = Math.max(mk.best || 0, score);
+      ring = scoreRing(score / 100, score + " %"); title = apto ? "APTO au DELE B1" : "NO APTO pour l'instant";
+      text = `${apto ? "Les deux groupes d'épreuves dépassent 60 %." : "Il faut au moins 60 % dans chaque groupe d'épreuves (écoute d'un côté, lecture et grammaire de l'autre)."} Niveau estimé : ${est}.`;
+    }
+    const row = (n, r) => `<div class="${pc(r) >= 60 ? "on" : ""}"><span>${n}</span><span>${r ? `${r[0]}/${r[1]} · ${Math.round(pc(r))} %` : "-"}</span></div>`;
+    extra = `<div class="lvres">${row("Compréhension orale", tot.L)}${row("Compréhension écrite", tot.R)}${row("Grammaire et vocabulaire", tot.G)}</div>
+    <p class="mute" style="font-size:14px">${q.timeout ? "Temps écoulé : les questions sans réponse comptent comme fausses. " : ""}Estimation indicative, ce n'est pas un résultat officiel. Chaque examen blanc tire de nouvelles questions.</p>`;
+    btns = `<button class="btn ghost" data-act="tab" data-arg="review">Terminé</button><button class="btn" data-act="mock">Nouvel examen blanc</button>`;
   } else if (q.mode === "exam") {
     const ex = P().ex = P().ex || {}; ex[q.lv] = Math.max(ex[q.lv] || 0, score);
     ring = scoreRing(score / 100, score + " %");
@@ -1059,6 +1104,7 @@ R.review = () => {
    ${mode("practice", I.shuffle, "Entraînement libre", "12 questions au hasard", !all)}
    ${TTS ? mode("dictee", I.ear, "Dictée", "Écouter et écrire des phrases", !sents) : ""}
    ${mode("hard", I.target, "Mots difficiles", hardCards().length ? `${hardCards().length} élément${hardCards().length > 1 ? "s" : ""} où vous vous trompez souvent` : "Aucune erreur enregistrée pour l'instant", !hardCards().length)}
+   ${MK[S.lang] ? mode("mock", I.trophy, MK[S.lang].name, P().mk && P().mk.best ? `${MK[S.lang].min} min chronométrées · Meilleur : ${P().mk.best}${S.lang === "en" ? " / 990" : " %"}` : `${MK[S.lang].min} min chronométrées · écoute, lecture, grammaire`, false) : ""}
    ${mode("chrono", I.bolt, "Défi 60 secondes", P().best ? `Record : ${P().best} bonnes réponses` : "Un maximum de bonnes réponses en une minute", false)}
    ${mode("tab", I.globe, "Lexique", "Chercher un mot, l'écouter", false, "lex")}
    ${mode("tab", I.heart, "Mon carnet", (P().my || []).filter(Boolean).length ? `${(P().my || []).filter(Boolean).length} mots ajoutés par vous` : "Ajoutez vos propres mots", false, "notebook")}
@@ -1238,7 +1284,7 @@ function startSession() {
 const SKN = [["voc", "Vocabulaire", "cards", "flashall"], ["gram", "Grammaire", "book", "memo"], ["ecoute", "Compréhension orale", "ear", "dictee"], ["ecrit", "Expression écrite", "pen", "write"], ["oral", "Expression orale", "mic", "pron"]];
 function skillOf(it) {
   if (it.k === "speak") return "oral";
-  if (it.dict || it.listen) return "ecoute";
+  if (it.dict || it.listen || it.ear) return "ecoute";
   if (it.cloze || it.k === "order" || it.strict || (q && q.mode === "conj")) return "gram";
   if (it.k === "type") return /Traduisez/.test(it.ins) ? "ecrit" : "voc";
   return "voc";
@@ -1320,6 +1366,43 @@ function startSound(id) {
   startQuiz({ mode: "sound", id, items });
 }
 
+/* ---------- listening at natural speed ---------- */
+const LS = window.LISTEN || {};
+let LSN = 0;
+const findLis = id => Object.values(LS).flat().find(x => x.id === id);
+function sayAll(arr, rate) {
+  if (!TTS) return;
+  try {
+    speechSynthesis.cancel();
+    const want = L().voice; let v = null;
+    for (const w of want) { v = voices.find(x => x.lang.replace("_", "-").toLowerCase().startsWith(w.toLowerCase())); if (v) break; }
+    arr.forEach(t => { const u = new SpeechSynthesisUtterance(t); u.lang = v ? v.lang : want[0]; if (v) u.voice = v; u.rate = rate; speechSynthesis.speak(u); });
+  } catch (e) {}
+}
+R.listen = () => {
+  const ls = LS[S.lang] || [], d = P().lis || {};
+  return `<button class="back" data-act="tab" data-arg="talk">${I.back}Pratique</button><h1>Écoute à vitesse réelle</h1>
+  <p class="mute">Des messages, annonces, conversations et conférences lus au rythme des natifs. Écoutez sans lire, répondez aux questions, puis vérifiez avec la transcription.</p>
+  <div class="list" style="margin-top:12px">${ls.map(x => { const s = d[x.id]; return `<button class="li${s >= 75 ? " ok" : ""}" data-act="lis" data-arg="${x.id}"><span class="ic">${s >= 75 ? I.ok : I.ear}</span><div><b>${esc(x.t)}</b><span>${x.lv} · ${esc(x.sub)}${s != null ? ` · ${s} %` : ""}</span></div></button>`; }).join("")}</div>`;
+};
+R.lis = id => {
+  const x = findLis(id); if (!x) return R.listen();
+  LSN = 0;
+  return `<button class="back" data-act="tab" data-arg="listen">${I.back}Écoute</button>
+  <h1 style="margin-bottom:4px">${esc(x.t)}</h1><p class="mute" style="margin-top:0">${x.lv} · ${esc(x.sub)}</p>
+  <div class="card tipc" style="margin-bottom:16px"><p>${x.tip}</p></div>
+  ${TTS ? `<div class="lisp"><button class="btn" data-act="lisplay" data-arg="1.12">Écouter à vitesse réelle</button><button class="btn ghost" data-act="lisplay" data-arg="0.8">Plus lentement</button><button class="btn ghost" data-act="lisstop">Stop</button></div>
+  <p class="mute" id="lisn">Écoutez une ou deux fois sans lire, puis répondez aux questions.</p>` : ""}
+  <button class="btn full" style="margin:6px 0 16px" data-act="lisgo" data-arg="${id}">Répondre aux questions</button>
+  <details class="card"${TTS ? "" : " open"}><summary><b>Transcription</b> <span class="mute">· à lire après l'écoute</span></summary>
+  <div style="margin-top:8px">${x.l.map(([t, f]) => `<div class="lx">${sayBtn(t)}<div><strong>${esc(t)}</strong><span>${esc(f)}</span></div></div>`).join("")}</div></details>`;
+};
+function startLis(id) {
+  try { speechSynthesis.cancel(); } catch (e) {}
+  const x = findLis(id);
+  startQuiz({ mode: "lis", id, items: shuffle(x.q).map(([qq, ok, ...bad]) => ({ k: "mcq", ins: "Question de compréhension", q: qq, opts: shuffle([ok, ...bad]), ans: ok, ear: 1 })) });
+}
+
 /* ---------- role plays (branching) ---------- */
 const RL = window.ROLES || {};
 let RP = null;
@@ -1370,7 +1453,7 @@ function rpPick(i) {
 }
 
 /* ---------- quests ---------- */
-const QD = [["xp", "Gagner 50 points", 50, "star"], ["good", "Donner 20 bonnes réponses", 20, "check"], ["quiz", "Terminer 2 séries d'exercices", 2, "target"], ["perfect", "Réussir une série sans faute", 1, "trophy"], ["rev", "Faire une séance de révision", 1, "past"], ["conj", "", 8, "pen"], ["story", "Lire une histoire jusqu'au bout", 1, "book"], ["sound", "Travailler un son difficile", 1, "say"], ["dlg", "Terminer un dialogue", 1, "chat"], ["new", "Apprendre 10 nouveaux mots", 10, "cards"], ["write", "Écrire un texte guidé", 1, "pen"], ["role", "Terminer un jeu de rôle", 1, "chat"]];
+const QD = [["xp", "Gagner 50 points", 50, "star"], ["good", "Donner 20 bonnes réponses", 20, "check"], ["quiz", "Terminer 2 séries d'exercices", 2, "target"], ["perfect", "Réussir une série sans faute", 1, "trophy"], ["rev", "Faire une séance de révision", 1, "past"], ["conj", "", 8, "pen"], ["story", "Lire une histoire jusqu'au bout", 1, "book"], ["sound", "Travailler un son difficile", 1, "say"], ["dlg", "Terminer un dialogue", 1, "chat"], ["new", "Apprendre 10 nouveaux mots", 10, "cards"], ["write", "Écrire un texte guidé", 1, "pen"], ["role", "Terminer un jeu de rôle", 1, "chat"], ["lis", "Écouter un audio à vitesse réelle", 1, "ear"]];
 const QW = [["xp", "Gagner 400 points", 400, "star"], ["quiz", "Terminer 12 séries d'exercices", 12, "target"], ["goal", "Atteindre l'objectif 5 jours", 5, "flame"], ["new", "Apprendre 50 nouveaux mots", 50, "cards"], ["perfect", "Faire 3 sans-faute", 3, "trophy"], ["dlg", "Terminer 4 dialogues", 4, "chat"], ["role", "Terminer 3 jeux de rôle", 3, "chat"]];
 const weekNo = () => Math.floor((today() + 3) / 7);
 function seeded(arr, seed, n) { let x = seed % 2147483647 || 1; const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { x = x * 16807 % 2147483647; const j = x % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); }
@@ -1566,6 +1649,7 @@ R.talk = () => {
   <div class="list">${sts.map(x => { const d = st[x.id] != null; return `<button class="li${d ? " ok" : ""}" data-act="story" data-arg="${x.id}"><span class="ic">${d ? I.ok : I.book}</span><div><b>${esc(x.t)}</b><span>${x.lv} · ${esc(x.fr)}${d ? ` · ${st[x.id]} %` : ""}</span></div></button>`; }).join("")}</div>
   <div class="sec"><h2>Oral</h2></div>
   <div class="modes">
+   <button class="mode" data-act="tab" data-arg="listen"><span class="ic">${I.ear}</span><div><b>Écoute à vitesse réelle</b><span>${(LS[S.lang] || []).length} audios naturels, avec questions</span></div></button>
    <button class="mode" data-act="tab" data-arg="audio" ${TTS ? "" : "disabled"}><span class="ic">${I.ear}</span><div><b>Mains libres</b><span>Écouter ses phrases comme un podcast</span></div></button>
    <button class="mode" data-act="tab" data-arg="pron"><span class="ic">${I.mic}</span><div><b>Prononciation</b><span>Répéter et voir les mots à retravailler</span></div></button>
    <button class="mode" data-act="tab" data-arg="sounds"><span class="ic">${I.say}</span><div><b>Sons difficiles</b><span>${(SN[S.lang] || []).length} leçons pour une prononciation naturelle</span></div></button>
@@ -1694,7 +1778,7 @@ const A = {
   mic: (_, b) => { const t = b.dataset.t, el = document.getElementById(t); if (el) micStart(el, b, t === "pr" ? pronDone : t === "sp" ? v => { if (q.done || !v.trim()) return; const best = Math.max(...q.cur.ans.map(a => similar(v, a))); answer(best >= 0.75, q.cur.ans[0], `Compris : « ${v} »`); } : null); },
   skipsp: () => { if (q.done) return; q.n = Math.max(1, q.n - 1); q.items.splice(q.i, 1); q.i--; next(); },
   next: () => next(), redo: () => startUnitQuiz(q.id),
-  quit: () => { clearInterval(chronoT); q.mode === "session" ? go("home") : q.mode === "story" ? go("story", q.id) : q.mode === "theme" ? go("theme", q.id) : q.mode === "sound" ? go("sound", q.id) : q.mode === "conj" ? go("conj") : q.mode === "unit" ? go("unit", q.id) : ["place", "exam"].includes(q.mode) ? go("home") : go("review"); },
+  quit: () => { clearInterval(chronoT); q.mode === "lis" ? go("lis", q.id) : q.mode === "session" ? go("home") : q.mode === "story" ? go("story", q.id) : q.mode === "theme" ? go("theme", q.id) : q.mode === "sound" ? go("sound", q.id) : q.mode === "conj" ? go("conj") : q.mode === "unit" ? go("unit", q.id) : ["place", "exam"].includes(q.mode) ? go("home") : go("review"); },
   story: id => go("story", id),
   theme: id => go("theme", id),
   session: () => startSession(),
@@ -1770,6 +1854,11 @@ const A = {
   dlg: id => { go("dialog", id); dlgStep(); },
   quitd: () => go("talk"),
   role: id => { go("role", id); rpStep(); },
+  mock: () => startMock(),
+  lis: id => go("lis", id),
+  lisgo: id => startLis(id),
+  lisplay: r => { const x = findLis(arg); if (!x) return; LSN++; const n = $("#lisn"); if (n) n.textContent = `Écoutes : ${LSN} · ${+r > 1 ? "vitesse réelle" : "ralenti"}`; sayAll(x.l.map(l => l[0]), +r); },
+  lisstop: () => { try { speechSynthesis.cancel(); } catch (e) {} },
   ropt: n => rpPick(n),
   quitr: () => go("roles"),
   dopt: (n, b) => {
