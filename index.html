@@ -424,14 +424,68 @@ if (!C[S.lang]) S.lang = "en";
 for (const k of Object.keys(S.p)) if (!C[k]) delete S.p[k];
 let view = "home", arg = null, q = null, D = null, F = null, lexQ = "", lexAll = false;
 let DB = null, UID = null, pushT = null, DICT = null, micRun = null, micH = null;
-const save = () => { S.ts = Date.now(); try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} schedulePush(); };
+const save = () => { S.ts = Date.now(); try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} schedulePush(); clearTimeout(save.m); save.m = setTimeout(writeMeta, 800); };
 const P = (k = S.lang) => (S.p[k] = S.p[k] || { u: {}, cards: {} });
 const L = () => C[S.lang];
 const UP = id => (P().u[id] = P().u[id] || { g: 0, v: 0, x: 0, d: 0 });
 const unitPct = id => { const u = P().u[id] || {}; return ((u.g ? 1 : 0) + (u.v ? 1 : 0) + (u.x >= 70 ? 1 : 0) + (u.d ? 1 : 0)) / 4; };
 const findUnit = id => { if (id === "my") return { id: "my", t: "Mon carnet", v: P().my || [], s: [] }; for (const k in C) { const u = C[k].units.find(x => x.id === id); if (u) return u; } };
 const unitNo = id => L().units.findIndex(u => u.id === id) + 1;
-function addXP(n) { S.xp += n; const t = today(); S.days[t] = (S.days[t] || 0) + n; if (q && view === "quiz") q.xp = (q.xp || 0) + n; save(); header(); }
+function addXP(n) { S.xp += n; const t = today(); S.days[t] = (S.days[t] || 0) + n; if (q && view === "quiz") q.xp = (q.xp || 0) + n; save(); header(); remDone(); }
+
+/* ---------- daily reminders (push via the free Cloudflare Worker) ---------- */
+const PUSH = "";
+const pushOK = () => !!PUSH && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && window.top === window.self;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent), standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const b64ToBytes = b => { const s = atob((b + "===".slice((b.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(s, c => c.charCodeAt(0)); };
+const api = (path, body) => fetch(PUSH + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(r => r.json());
+function writeMeta() {
+  if (!("caches" in window)) return;
+  try { const nx = L().units.find(u => unitPct(u.id) < 1); caches.open("polyglotte-meta").then(c => c.put("meta", new Response(JSON.stringify({ streak: streak(), due: dueCards().length, next: nx ? nx.t : "" })))).catch(() => {}); } catch (e) {}
+}
+function remDone() {
+  writeMeta();
+  const r = S.rem; if (!r || !r.on || !r.ep || !PUSH) return;
+  const d = localDay(); if (r.sent === d || (S.days[today()] || 0) < S.goal) return;
+  r.sent = d; save(); api("/done", { endpoint: r.ep, day: d }).catch(() => { r.sent = ""; });
+}
+async function remEnable(t) {
+  const m = $("#remm"); const say = x => { if (m) m.textContent = x; };
+  try {
+    say("Activation…");
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") return say("Notifications refusées. Autorisez-les dans les réglages du navigateur ou de l'iPhone, puis réessayez.");
+    const reg = await navigator.serviceWorker.ready;
+    const { key } = await (await fetch(PUSH + "/key")).json();
+    let sub = await reg.pushManager.getSubscription();
+    if (sub) { try { await sub.unsubscribe(); } catch (e) {} }
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
+    const [h, mi] = t.split(":").map(Number);
+    const res = await api("/subscribe", { endpoint: sub.endpoint, at: h * 60 + mi, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Paris" });
+    if (!res.ok) throw 0;
+    S.rem = { on: true, t, ep: sub.endpoint, sent: "" }; save(); go("stats");
+    toast(`${I.ok}<span>Rappel activé chaque jour à ${t.replace(":", " h ")}</span>`);
+  } catch (e) { say("Impossible d'activer les rappels pour l'instant. Vérifiez la connexion internet et réessayez."); }
+}
+async function remOff() {
+  const r = S.rem || {};
+  try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) {}
+  if (r.ep) api("/unsubscribe", { endpoint: r.ep }).catch(() => {});
+  S.rem = { on: false, t: r.t || "19:00" }; save(); go("stats");
+}
+function remCard() {
+  const r = S.rem || { on: false, t: "19:00" };
+  let body;
+  if (!PUSH) body = `<p class="mute" style="margin:12px 0">Les rappels seront disponibles dès que le serveur de notifications sera branché.</p>`;
+  else if (window.top !== window.self) body = `<p class="mute" style="margin:12px 0">Les rappels fonctionnent dans la version installée de l'app (GitHub Pages), pas dans cet aperçu.</p>`;
+  else if (isIOS && !standalone) body = `<p class="mute" style="margin:12px 0">Sur iPhone, les notifications ne fonctionnent que depuis l'app ajoutée à l'écran d'accueil (iOS 16.4 ou plus récent). Ouvrez Polyglotte depuis son icône, puis revenez ici.</p>`;
+  else if (!pushOK()) body = `<p class="mute" style="margin:12px 0">Ce navigateur ne prend pas en charge les notifications.</p>`;
+  else body = `<div class="toggle"><span><b>Heure du rappel</b><br><span class="mute">${r.on ? "Pas de rappel les jours où l'objectif est déjà atteint" : "Un rappel par jour, à l'heure choisie"}</span></span><input class="inp" type="time" id="remt" value="${esc(r.t || "19:00")}" style="width:auto;min-height:46px;padding:8px 12px"></div>
+   <div class="row" style="padding:12px 0">${r.on ? `<button class="btn" data-act="remon">Mettre à jour l'heure</button><button class="btn ghost" data-act="remtest">Tester</button><button class="btn ghost" data-act="remoff">Désactiver</button>` : `<button class="btn" data-act="remon">${I.bolt}Activer les rappels</button>`}</div>`;
+  return `<div class="sec"><h2>Rappels</h2>${r.on && PUSH ? `<span class="pill">Activés · ${esc(r.t.replace(":", " h "))}</span>` : ""}</div>
+  <div class="card" style="padding:4px 18px">${body}<p id="remm" class="mute" aria-live="polite" style="margin:0 0 10px"></p></div>`;
+}
 function streak() { let t = today(), s = 0; if (!S.days[t]) t--; while (S.days[t] > 0) { s++; t--; } return s; }
 const dueCards = () => Object.entries(P().cards).filter(([, c]) => c.d <= today()).sort((a, b) => a[1].d - b[1].d);
 const words = k => Object.keys(P(k).cards).filter(x => x.includes(":v")).length;
@@ -1070,6 +1124,7 @@ R.stats = () => {
    <label class="toggle"><span><b>Expression libre dans les dialogues</b></span><input type="checkbox" data-set="type" ${S.set.type ? "checked" : ""}></label>
   </div>
   ${TTS ? "" : `<p class="mute">La synthèse vocale n'est pas disponible dans ce navigateur : les boutons d'écoute sont masqués.</p>`}
+  ${remCard()}
   <div class="sec"><h2>Sauvegarde</h2></div>
   <p class="mute">${DB ? "Dans Claude, votre progression est synchronisée automatiquement entre vos appareils. Pour la passer vers la version installée, utilisez le code ci-dessous." : "Votre progression est enregistrée sur cet appareil. Pour la transférer vers un autre appareil, copiez le code et collez-le de l'autre côté."}</p>
   <textarea class="inp" id="bk" spellcheck="false" placeholder="Collez ici un code de sauvegarde pour l'importer"></textarea>
@@ -1190,6 +1245,9 @@ const A = {
     if (PR.ok >= n * 0.8) confetti();
   },
   pronnew: () => go("pron", "new"),
+  remon: () => remEnable(($("#remt") || {}).value || "19:00"),
+  remoff: () => remOff(),
+  remtest: async () => { const m = $("#remm"); try { const r = await api("/test", { endpoint: S.rem.ep }); m.textContent = r.ok && r.status >= 200 && r.status < 300 ? "Notification envoyée : elle arrive dans quelques secondes." : "L'envoi a échoué. Désactivez puis réactivez les rappels."; } catch (e) { m.textContent = "Pas de connexion internet."; } },
   place: () => startPlace(), exam: lv => startExam(lv), chrono: () => startChrono(), hard: () => startReview("hard"),
   rev: () => startReview("due"), practice: () => startReview("free"), dictee: () => startReview("dict"),
   flashu: id => { const u = findUnit(id); startFlash(u.v.map(([t, f]) => ({ t, f })), "Flashcards · " + u.t, "unit", false, id); },
@@ -1268,6 +1326,7 @@ try { if ("serviceWorker" in navigator && window.top === window.self && /^(https
 
 checkBadges();
 go("home");
+writeMeta();
 setTimeout(initCloud, 0);
 }
 </script>
