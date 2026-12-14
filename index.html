@@ -247,6 +247,19 @@ textarea.inp{min-height:90px;font-size:14px;font-family:ui-monospace,Menlo,monos
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:16px;font-weight:800;box-shadow:var(--sh);display:flex;gap:10px;align-items:center;max-width:calc(100vw - 32px);animation:in .25s ease both}
 #toast svg{width:22px;height:22px;color:var(--acc)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.timer{font-weight:900;font-variant-numeric:tabular-nums;min-width:58px;text-align:center}
+.timer.low{background:var(--bad);color:#fff}
+.lvres{display:grid;gap:8px;margin:16px auto;max-width:420px;text-align:left}
+.lvres div{display:flex;justify-content:space-between;align-items:center;background:var(--card);box-shadow:var(--sh);border-radius:14px;padding:10px 14px;font-weight:800}
+.lvres .on{outline:2px solid var(--c)}
+.memo details{background:var(--card);box-shadow:var(--sh);border-radius:16px;margin-bottom:10px;padding:0 16px}
+.memo summary{cursor:pointer;padding:14px 0;font-weight:800;list-style:none;display:flex;gap:10px;align-items:baseline}
+.memo summary::-webkit-details-marker{display:none}
+.memo summary small{color:var(--mute);font-weight:700;margin-left:auto;white-space:nowrap}
+.memo details[open] summary{border-bottom:1px solid var(--line)}
+.memo .rules{margin:12px 0}
+.exbtn{margin-top:12px;width:100%}
+.hard{color:var(--bad);font-weight:900;font-size:13px}
 </style>
 </head>
 <body>
@@ -267,6 +280,7 @@ textarea.inp{min-height:90px;font-size:14px;font-family:ui-monospace,Menlo,monos
 <script src="content.js"></script>
 <script src="content-b1.js"></script>
 <script src="content-it.js"></script>
+<script src="content-adv.js"></script>
 <script>
 {
 const C = window.COURSES;
@@ -313,7 +327,9 @@ const I = {
   target: sv('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>')
 };
 const UICON = { en1:"hello",en2:"family",en3:"sun",en4:"bolt",en5:"cup",en6:"map",en7:"past",en8:"plane",en9:"star",en10:"bulb",en11:"book",en12:"debate",
+  en13:"bolt",en14:"chat",en15:"past",en16:"shuffle",en17:"star",en18:"heart",en19:"target",en20:"debate",
   es1:"hello",es2:"family",es3:"sun",es4:"eq",es5:"cup",es6:"map",es7:"past",es8:"plane",es9:"star",es10:"book",es11:"heart",es12:"dice",
+  es13:"bulb",es14:"chat",es15:"past",es16:"shuffle",es17:"heart",es18:"eq",es19:"debate",es20:"star",
   it1:"hello",it2:"family",it3:"sun",it4:"cup",it5:"map",it6:"bolt",it7:"past",it8:"plane" };
 const uic = id => I[UICON[id]] || I.book;
 
@@ -338,6 +354,9 @@ const words = k => Object.keys(P(k).cards).filter(x => x.includes(":v")).length;
 
 /* ---------- badges ---------- */
 const lvDone = (k, lv) => { const us = C[k].units.filter(u => (u.lv || "A1-A2") === lv), p = P(k); return us.length && us.every(u => { const x = p.u[u.id] || {}; return x.g && x.v && x.x >= 70 && x.d; }); };
+const LEVELS = [["A1-A2", "Débutant · A1-A2"], ["B1", "Intermédiaire · B1"], ["B2", "Avancé · B2"], ["C1-C2", "Expert · C1-C2"]];
+const lvOf = u => u.lv || "A1-A2";
+const langLevels = (k = S.lang) => LEVELS.filter(([lv]) => C[k].units.some(u => lvOf(u) === lv));
 const allWords = () => Object.keys(C).reduce((s, k) => s + words(k), 0);
 const BADGES = [
   ["first", "Premier pas", "Finir une première série d'exercices", "star", () => Object.keys(C).some(k => Object.values(P(k).u).some(u => u.x > 0))],
@@ -353,6 +372,10 @@ const BADGES = [
   ["dlg5", "Bavard", "Finir 5 dialogues", "chat", () => Object.keys(C).reduce((s, k) => s + Object.values(P(k).u).filter(u => u.d).length, 0) >= 5],
   ["a2", "Niveau A2", "Finir toutes les unités A1-A2 d'une langue", "globe", () => Object.keys(C).some(k => lvDone(k, "A1-A2"))],
   ["b1", "Niveau B1", "Finir toutes les unités B1 d'une langue", "globe", () => Object.keys(C).some(k => lvDone(k, "B1"))],
+  ["b2", "Niveau B2", "Finir toutes les unités B2 d'une langue", "globe", () => Object.keys(C).some(k => lvDone(k, "B2"))],
+  ["c1", "Niveau C1-C2", "Finir toutes les unités C1-C2 d'une langue", "globe", () => Object.keys(C).some(k => lvDone(k, "C1-C2"))],
+  ["exam", "Diplômé", "Réussir un examen de fin de niveau", "trophy", () => Object.keys(C).some(k => Object.values(P(k).ex || {}).some(v => v >= 80))],
+  ["chrono", "Éclair", "15 bonnes réponses au défi 60 secondes", "bolt", () => Object.keys(C).some(k => (P(k).best || 0) >= 15)],
   ["poly", "Polyglotte", "Commencer 3 langues", "hello", () => Object.keys(C).filter(k => Object.keys(P(k).cards).length).length >= 3]
 ];
 function checkBadges() {
@@ -440,7 +463,8 @@ function header() {
   document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.arg === S.lang));
   $("#streak").textContent = streak();
   const n = dueCards().length, b = $("#due"); b.hidden = !n; b.textContent = n;
-  const cur = { unit: "home", grammar: "home", vocab: "home", quiz: q && q.mode !== "unit" ? "review" : "home", done: q && q.mode !== "unit" ? "review" : "home", flash: F && F.from === "unit" ? "home" : "review", dialog: "talk" }[view] || view;
+  const hm = q && ["unit", "place", "exam"].includes(q.mode);
+  const cur = { unit: "home", grammar: "home", vocab: "home", quiz: hm ? "home" : "review", done: hm ? "home" : "review", flash: F && F.from === "unit" ? "home" : "review", dialog: "talk", memo: "review" }[view] || view;
   document.querySelectorAll("#nav button").forEach(x => x.toggleAttribute("aria-current", false));
   const nb = document.querySelector(`#nav [data-arg="${cur}"]`); if (nb) nb.setAttribute("aria-current", "page");
   try { document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.documentElement).getPropertyValue("--c").trim(); } catch (e) {}
@@ -450,6 +474,7 @@ function go(v, a) {
   document.body.classList.toggle("focus", ["quiz", "dialog", "flash"].includes(v));
   V.innerHTML = (R[v] || R.home)(a); header();
   if (v === "lex") lexRender();
+  if (v === "memo") memoRender();
   window.scrollTo(0, 0);
   const f = V.querySelector("[autofocus]"); if (f && matchMedia("(pointer:fine)").matches) f.focus();
 }
@@ -468,9 +493,10 @@ function todayCard() {
 }
 R.home = () => {
   const units = L().units;
-  const next = units.find(u => unitPct(u.id) < 1) || units[units.length - 1];
+  const st = Math.max(0, units.findIndex(u => u.id === P().start));
+  const next = units.slice(st).find(u => unitPct(u.id) < 1) || units.find(u => unitPct(u.id) < 1) || units[units.length - 1];
   const total = units.reduce((s, u) => s + unitPct(u.id), 0) / units.length;
-  const levels = [["A1-A2", "Débutant · A1-A2"], ["B1", "Intermédiaire · B1"]];
+  const levels = langLevels(), fresh = !Object.keys(P().u).length;
   return `<div class="home"><div>
   <section class="hero"><div style="position:relative;z-index:1">
     <span class="pill" style="background:rgba(255,255,255,.18);color:#fff">${esc(L().name)} · ${Math.round(total * 100)} % du parcours</span>
@@ -480,9 +506,12 @@ R.home = () => {
     <button class="btn w" data-act="unit" data-arg="${next.id}">${unitPct(next.id) > 0 ? "Continuer" : "Commencer"}</button>
   </div><div class="big">${uic(next.id)}</div></section>
   <div class="tin" style="margin-top:16px">${todayCard()}</div>
+  ${levels.length > 1 ? `<button class="mode" style="width:100%;margin-top:16px" data-act="place"><span class="ic">${I.target}</span><div><b>${fresh ? "Vous avez déjà des bases ?" : "Test de niveau"}</b><span>${fresh ? "Faites le test de niveau pour commencer au bon endroit" : "Refaire le test pour situer votre niveau"}</span></div></button>` : ""}
   ${levels.map(([lv, title]) => { const list = units.filter(u => (u.lv || "A1-A2") === lv); if (!list.length) return ""; const done = list.filter(u => unitPct(u.id) === 1).length;
+    const ex = (P().ex || {})[lv];
     return `<div class="sec"><h2>${title}</h2><span class="pill">${done}/${list.length}</span></div><div class="path">${list.map(u => { const pc = Math.round(unitPct(u.id) * 100);
-      return `<button class="pnode${pc === 100 ? " done" : ""}${u === next ? " cur" : ""}" data-act="unit" data-arg="${u.id}"><span class="ring" style="--p:${pc}"><span>${pc === 100 ? I.ok : uic(u.id)}</span></span><div class="info"><small>Unité ${unitNo(u.id)}${pc && pc < 100 ? ` · ${pc} %` : ""}</small><h3>${esc(u.t)}</h3><p>${esc(u.sub)}</p></div></button>`; }).join("")}</div>`; }).join("")}
+      return `<button class="pnode${pc === 100 ? " done" : ""}${u === next ? " cur" : ""}" data-act="unit" data-arg="${u.id}"><span class="ring" style="--p:${pc}"><span>${pc === 100 ? I.ok : uic(u.id)}</span></span><div class="info"><small>Unité ${unitNo(u.id)}${pc && pc < 100 ? ` · ${pc} %` : ""}</small><h3>${esc(u.t)}</h3><p>${esc(u.sub)}</p></div></button>`; }).join("")}</div>
+    <button class="btn ghost exbtn" data-act="exam" data-arg="${lv}">${I.trophy}Examen ${lv}${ex != null ? ` · meilleur score ${ex} %` : ""}</button>`; }).join("")}
   </div><aside class="side">${todayCard()}</aside></div>`;
 };
 
@@ -533,10 +562,10 @@ const allVocab = () => L().units.flatMap(u => u.v);
 function startQuiz(o) { q = Object.assign({ i: 0, good: 0, bad: 0, xp: 0, t0: Date.now() }, o, { n: o.items.length }); go("quiz"); }
 function startUnitQuiz(id) {
   const u = findUnit(id), items = [];
-  shuffle(u.v.map((_, i) => i)).slice(0, 4).forEach((i, k) => items.push(vocabItem(u, i, [0, 1, 2, 1][k], u.v)));
+  shuffle(u.v.map((_, i) => i)).slice(0, 4).forEach((i, k) => items.push(vocabItem(u, i, [0, 1, 2, 1][k], u.v, `${u.id}:v${i}`)));
   items.push({ k: "match", ins: "Associez les paires", pairs: shuffle(u.v).slice(0, 4) });
   shuffle(u.c).slice(0, 4).forEach(c => items.push(clozeItem(c)));
-  shuffle(u.s.map((_, i) => i)).slice(0, 4).forEach((i, k) => items.push(sentItem(u, i, ["order", "type", "order", "dict"][k])));
+  shuffle(u.s.map((_, i) => i)).slice(0, 4).forEach((i, k) => items.push(sentItem(u, i, ["order", "type", "order", "dict"][k], `${u.id}:s${i}`)));
   if (micOK()) { const alts = pick(u.s)[0].split("|"); items.push({ k: "speak", ins: "Lisez la phrase à voix haute", q: alts[0], ans: alts, say: alts[0] }); }
   startQuiz({ mode: "unit", id, items });
 }
@@ -550,22 +579,62 @@ function cardItem(cid, forceDict) {
 function startReview(mode) {
   let ids;
   if (mode === "due") ids = dueCards().slice(0, 15).map(x => x[0]);
+  else if (mode === "hard") ids = hardCards().slice(0, 12).map(x => x[0]);
   else if (mode === "dict") ids = shuffle(Object.keys(P().cards).filter(x => x.includes(":s"))).slice(0, 8);
   else ids = shuffle(Object.keys(P().cards)).slice(0, 12);
   const items = ids.map(id => cardItem(id, mode === "dict")).filter(Boolean);
   if (!items.length) return go("review");
   startQuiz({ mode, items });
 }
+const hardCards = () => Object.entries(P().cards).filter(([, c]) => c.e > 0).sort((a, b) => b[1].e - a[1].e);
+const lvUnits = lv => L().units.filter(u => lvOf(u) === lv);
+function startPlace() {
+  const items = [];
+  langLevels().forEach(([lv]) => {
+    const us = lvUnits(lv), cl = shuffle(us.flatMap(u => u.c)).slice(0, 4);
+    cl.forEach(c => items.push(Object.assign(clozeItem(c), { lv })));
+    const u = pick(us), i = Math.floor(Math.random() * u.v.length);
+    items.push(Object.assign(vocabItem(u, i, 1, us.flatMap(x => x.v)), { lv }));
+  });
+  startQuiz({ mode: "place", items, noretry: true, lvs: {} });
+}
+function startExam(lv) {
+  const us = lvUnits(lv), voc = us.flatMap(x => x.v), items = [];
+  shuffle(us.flatMap(u => u.c)).slice(0, 6).forEach(c => items.push(clozeItem(c)));
+  shuffle(us).slice(0, 4).forEach((u, k) => items.push(vocabItem(u, Math.floor(Math.random() * u.v.length), [1, 3, 2, 0][k], voc)));
+  shuffle(us).slice(0, 4).forEach((u, k) => items.push(sentItem(u, Math.floor(Math.random() * u.s.length), ["type", "order", "dict", "type"][k])));
+  items.push({ k: "match", ins: "Associez les paires", pairs: shuffle(voc).slice(0, 5) });
+  startQuiz({ mode: "exam", lv, items: shuffle(items), noretry: true });
+}
+let chronoT = null;
+function startChrono() {
+  const learned = Object.keys(P().cards).filter(x => x.includes(":v"));
+  let pool = learned.map(id => { const [uid, r] = id.split(":"), u = findUnit(uid); return u && [u, +r.slice(1)]; }).filter(Boolean);
+  if (pool.length < 12) { const us = L().units.filter(u => unitPct(u.id) > 0); (us.length ? us : L().units.slice(0, 2)).forEach(u => u.v.forEach((_, i) => pool.push([u, i]))); }
+  const voc = pool.map(([u, i]) => u.v[i]);
+  const items = []; for (let n = 0; n < 80; n++) { const [u, i] = pick(pool); items.push(vocabItem({ v: u.v }, i, pick([0, 1]), voc)); }
+  startQuiz({ mode: "chrono", items, noretry: true, end: Date.now() + 60000 });
+  clearInterval(chronoT);
+  chronoT = setInterval(() => {
+    if (view !== "quiz" || !q || q.mode !== "chrono") return clearInterval(chronoT);
+    const left = Math.ceil((q.end - Date.now()) / 1000), t = $("#timer");
+    if (t) { t.textContent = Math.max(0, left) + " s"; t.classList.toggle("low", left <= 10); }
+    const b = V.querySelector(".qtop .bar i"); if (b) b.style.width = Math.min(100, Math.round((1 - (q.end - Date.now()) / 60000) * 100)) + "%";
+    if (left <= 0) { clearInterval(chronoT); fbHide(); finishQuiz(); }
+  }, 250);
+}
 function grade(card, ok) {
-  if (!card || q.mode === "unit") return;
-  const c = P().cards[card]; if (!c) return;
+  if (!card) return;
+  const c = P().cards[card]; if (!c) { if (!ok && q.mode === "unit") (q.errs = q.errs || {})[card] = (q.errs[card] || 0) + 1; return; }
+  if (!ok) c.e = (c.e || 0) + 1; else if (q.mode === "hard" && c.e) c.e--;
+  if (q.mode === "unit" || q.mode === "chrono") return save();
   if (ok) { if (q.mode === "due" || c.d <= today()) { c.b = Math.min(c.b + 1, IV.length - 1); c.d = today() + IV[c.b]; } } else { c.b = 0; c.d = today(); }
   save();
 }
 const accentRow = t => { const a = { es: ["á", "é", "í", "ó", "ú", "ñ", "ü", "¿", "¡"], it: ["à", "è", "é", "ì", "ò", "ù"] }[S.lang]; return a ? `<div class="accents">${a.map(x => `<button type="button" data-act="acc" data-arg="${x}" data-t="${t}">${x}</button>`).join("")}</div>` : ""; };
 R.quiz = () => {
   const it = q.items[q.i]; q.cur = it; q.done = false; q.sel = [];
-  const pct = Math.round(q.i / q.items.length * 100);
+  const pct = q.mode === "chrono" ? Math.round((1 - (q.end - Date.now()) / 60000) * 100) : Math.round(q.i / q.items.length * 100);
   let body = "";
   if (it.k === "mcq") {
     const prompt = it.q ? (it.cloze ? esc(it.q).replace("___", '<span class="blank">&nbsp;</span>') : esc(it.q)) : "";
@@ -590,15 +659,17 @@ R.quiz = () => {
     <div class="col">${q.m.right.map((r, n) => `<button class="opt" data-act="mr" data-arg="${n}">${esc(r)}</button>`).join("")}</div></div>`;
   }
   if (it.listen) setTimeout(() => speak(it.listen), 250);
-  return `<div class="qtop"><button class="x" data-act="quit" aria-label="Quitter">${I.x}</button><div class="bar"><i style="width:${pct}%"></i></div><span class="pill">${q.good}/${q.n}</span></div>
-  <p class="ins">${esc(it.ins)}</p>${body}`;
+  return `<div class="qtop"><button class="x" data-act="quit" aria-label="Quitter">${I.x}</button><div class="bar"><i style="width:${pct}%"></i></div>${q.mode === "chrono" ? `<span class="pill timer" id="timer">${Math.max(0, Math.ceil((q.end - Date.now()) / 1000))} s</span>` : `<span class="pill">${q.good}/${q.n}</span>`}</div>
+  <p class="ins">${q.mode === "place" && it.lv ? `<span class="pill" style="margin-right:6px">${it.lv}</span>` : ""}${esc(it.ins)}</p>${body}`;
 };
 function answer(ok, correct, note) {
   if (q.done) return; q.done = true;
   const it = q.cur;
-  if (ok) { if (!it.retry) q.good++; addXP(it.retry ? 5 : 10); }
-  else { q.bad++; if (!it.retry) q.items.push(Object.assign({}, it, { retry: true, toks: it.toks ? shuffle(it.toks) : it.toks, opts: it.opts ? shuffle(it.opts) : it.opts })); }
+  if (it.lv && q.lvs) { const r = q.lvs[it.lv] = q.lvs[it.lv] || [0, 0]; r[1]++; if (ok) r[0]++; }
+  if (ok) { if (!it.retry) q.good++; addXP(it.retry ? 5 : q.mode === "chrono" ? 3 : 10); }
+  else { q.bad++; if (!it.retry && !q.noretry) q.items.push(Object.assign({}, it, { retry: true, toks: it.toks ? shuffle(it.toks) : it.toks, opts: it.opts ? shuffle(it.opts) : it.opts })); }
   grade(it.card, ok);
+  if (q.mode === "chrono") { q.answered = (q.answered || 0) + 1; setTimeout(() => { if (view === "quiz" && q && q.done && q.mode === "chrono") next(); }, ok ? 350 : 1100); return; }
   if (it.say && S.set.auto) speak(it.say);
   const fb = $("#fb");
   fb.className = ok ? "ok" : "ko"; fb.hidden = false;
@@ -615,11 +686,13 @@ function next() {
 }
 const scoreRing = (frac, label) => { const c = 2 * Math.PI * 70; return `<div class="score"><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="70" stroke="var(--line)"/><circle cx="85" cy="85" r="70" stroke="var(--c)" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - frac)}"/></svg><b>${label}</b></div>`; };
 function finishQuiz() {
+  if (q.mode === "chrono") q.n = Math.max(1, q.answered || 0);
   const score = Math.round(q.good / q.n * 100);
+  if (q.mode === "place" || q.mode === "exam" || q.mode === "chrono") return finishSpecial(score);
   if (q.mode === "unit") {
     const u = findUnit(q.id), p = UP(q.id); p.x = Math.max(p.x, score);
-    u.v.forEach((_, i) => { const id = `${u.id}:v${i}`; if (!P().cards[id]) P().cards[id] = { b: 1, d: today() + 1 }; });
-    u.s.forEach((_, i) => { const id = `${u.id}:s${i}`; if (!P().cards[id]) P().cards[id] = { b: 1, d: today() + 1 }; });
+    u.v.forEach((_, i) => { const id = `${u.id}:v${i}`; if (!P().cards[id]) P().cards[id] = q.errs && q.errs[id] ? { b: 0, d: today() + 1, e: q.errs[id] } : { b: 1, d: today() + 1 }; });
+    u.s.forEach((_, i) => { const id = `${u.id}:s${i}`; if (!P().cards[id]) P().cards[id] = q.errs && q.errs[id] ? { b: 0, d: today() + 1, e: q.errs[id] } : { b: 1, d: today() + 1 }; });
   }
   if (score === 100) S.perfect = (S.perfect || 0) + 1;
   save();
@@ -634,6 +707,42 @@ function finishQuiz() {
   <div class="row" style="justify-content:center;margin-top:18px">${q.mode === "unit" ? `<button class="btn ghost" data-act="redo">Recommencer</button><button class="btn" data-act="step" data-arg="d">Passer au dialogue</button>` : `<button class="btn" data-act="tab" data-arg="review">Terminé</button>`}</div></div>`;
   window.scrollTo(0, 0);
   if (score >= 80 || fresh.length) confetti();
+}
+function finishSpecial(score) {
+  const secs = Math.round((Date.now() - q.t0) / 1000);
+  let ring, title, text, extra = "", btns;
+  if (q.mode === "chrono") {
+    const prev = P().best || 0; if (q.good > prev) P().best = q.good;
+    ring = scoreRing(Math.min(1, q.good / 25), String(q.good));
+    title = q.good > prev ? "Nouveau record !" : "Temps écoulé !";
+    text = `${q.good} bonne${q.good > 1 ? "s" : ""} réponse${q.good > 1 ? "s" : ""} en 60 secondes${prev ? ` · record précédent : ${prev}` : ""}.`;
+    btns = `<button class="btn ghost" data-act="tab" data-arg="review">Terminé</button><button class="btn" data-act="chrono">Rejouer</button>`;
+  } else if (q.mode === "exam") {
+    const ex = P().ex = P().ex || {}; ex[q.lv] = Math.max(ex[q.lv] || 0, score);
+    ring = scoreRing(score / 100, score + " %");
+    title = score >= 80 ? `Niveau ${q.lv} validé !` : score >= 60 ? "Presque !" : "Pas encore";
+    text = score >= 80 ? "Vous maîtrisez ce niveau. Bravo !" : "Il faut 80 % pour valider. Révisez les unités du niveau puis retentez l'examen.";
+    btns = `<button class="btn ghost" data-act="tab" data-arg="home">Parcours</button><button class="btn" data-act="exam" data-arg="${q.lv}">Repasser l'examen</button>`;
+  } else {
+    const lvs = langLevels(); let reach = -1;
+    for (let k = 0; k < lvs.length; k++) { const r = q.lvs[lvs[k][0]] || [0, 1]; if (r[0] / r[1] >= 0.6) reach = k; else break; }
+    const target = lvs[Math.min(reach + 1, lvs.length - 1)][0], first = lvUnits(target)[0];
+    P().start = first.id;
+    ring = scoreRing(score / 100, reach < 0 ? "A1" : lvs[reach][0]);
+    title = reach < 0 ? "On commence par les bases" : reach === lvs.length - 1 ? "Excellent niveau !" : `Niveau ${lvs[reach][0]} acquis`;
+    text = `Nous vous conseillons de commencer au niveau ${target}, unité ${unitNo(first.id)} : « ${first.t} »`;
+    extra = `<div class="lvres">${lvs.map(([lv, name], k) => { const r = q.lvs[lv] || [0, 0]; return `<div class="${k <= reach ? "on" : ""}"><span>${name}</span><span>${r[0]}/${r[1]}</span></div>`; }).join("")}</div>`;
+    btns = `<button class="btn ghost" data-act="tab" data-arg="home">Voir le parcours</button><button class="btn" data-act="unit" data-arg="${first.id}">Commencer l'unité ${unitNo(first.id)}</button>`;
+  }
+  save();
+  const fresh = checkBadges();
+  view = "done"; header(); document.body.classList.remove("focus");
+  V.innerHTML = `<div class="fin">${ring}<h1>${title}</h1><p class="mute">${esc(text)}</p>${extra}
+  <div class="stats"><div><b>+${q.xp}</b><span>points</span></div><div><b>${q.good}/${q.n}</b><span>bonnes réponses</span></div><div><b>${secs >= 60 ? Math.round(secs / 60) + " min" : secs + " s"}</b><span>durée</span></div></div>
+  ${fresh.map(id => { const b = BADGES.find(x => x[0] === id); return `<div class="tip" style="margin-bottom:10px;text-align:left">${I.trophy}<p><b>Nouveau badge : ${esc(b[1])}</b> · ${esc(b[2])}</p></div>`; }).join("")}
+  <div class="row" style="justify-content:center;margin-top:18px">${btns}</div></div>`;
+  window.scrollTo(0, 0);
+  if (score >= 80 || fresh.length || (q.mode === "chrono" && q.good >= 10)) confetti();
 }
 function confetti() {
   if (RM) return;
@@ -683,7 +792,11 @@ R.review = () => {
    ${mode("flashall", I.cards, "Flashcards", `${words(S.lang)} mots appris`, !words(S.lang))}
    ${mode("practice", I.shuffle, "Entraînement libre", "12 questions au hasard", !all)}
    ${TTS ? mode("dictee", I.ear, "Dictée", "Écouter et écrire des phrases", !sents) : ""}
+   ${mode("hard", I.target, "Mots difficiles", hardCards().length ? `${hardCards().length} élément${hardCards().length > 1 ? "s" : ""} où vous vous trompez souvent` : "Aucune erreur enregistrée pour l'instant", !hardCards().length)}
+   ${mode("chrono", I.bolt, "Défi 60 secondes", P().best ? `Record : ${P().best} bonnes réponses` : "Un maximum de bonnes réponses en une minute", false)}
    ${mode("tab", I.globe, "Lexique", "Chercher un mot, l'écouter", false, "lex")}
+   ${mode("tab", I.book, "Mémo de grammaire", "Toutes les règles, par niveau", false, "memo")}
+   ${langLevels().length > 1 ? mode("place", I.star, "Test de niveau", "Savoir où commencer", false) : ""}
   </div>
   <p class="mute" style="margin-top:18px;font-size:14px">Chaque élément revient juste avant que vous l'oubliiez : après 1 jour, puis 2, 4, 8, 16, 32 jours. Une erreur le fait recommencer.</p>`;
 };
@@ -699,6 +812,21 @@ function lexRender() {
   const more = !lexAll && hit.length > 80; if (more) hit = hit.slice(0, 80);
   box.innerHTML = hit.length ? hit.map(r => { const has = !!P().cards[r.id]; return `<div class="lx">${sayBtn(r.t)}<div><strong>${esc(r.t)}</strong><span>${esc(r.f)} · unité ${r.u}</span></div><button class="add" data-act="addcard" data-arg="${r.id}" ${has ? "disabled" : ""}>${has ? "Appris" : "+ Réviser"}</button></div>`; }).join("") + (more ? `<button class="btn ghost full" style="margin-top:12px" data-act="lexmore">Tout afficher</button>` : "")
     : `<p class="mute" style="padding:20px 0">Aucun résultat pour « ${esc(lexQ)} ».</p>`;
+}
+let memoQ = "";
+R.memo = () => `<h1>Mémo de grammaire</h1><p class="mute">Toutes les règles de ${esc(L().name.toLowerCase())}, de A1 à C2. Touchez un thème pour l'ouvrir.</p>
+  <div class="lexbar"><input class="inp" id="memoq" type="search" placeholder="Chercher (ex. subjonctif, passé, if…)" value="${esc(memoQ)}" autocomplete="off" spellcheck="false"></div>
+  <div id="memolist" class="memo"></div>`;
+function memoRender() {
+  const box = $("#memolist"); if (!box) return;
+  const qq = deacc(norm(memoQ));
+  box.innerHTML = langLevels().map(([lv, name]) => {
+    const us = lvUnits(lv).filter(u => !qq || deacc(norm((u.g.t + " " + u.t + " " + u.sub + " " + u.g.p.join(" ")).replace(/<[^>]+>/g, " "))).includes(qq));
+    if (!us.length) return "";
+    return `<div class="sec"><h2>${name}</h2></div>${us.map(u => `<details${qq ? " open" : ""}><summary>${esc(u.g.t)}<small>Unité ${unitNo(u.id)}</small></summary><ol class="rules">${u.g.p.map(x => `<li>${x}</li>`).join("")}</ol>
+      ${u.g.ex.map(([a, b]) => `<div class="ex">${sayBtn(a)}<div><strong>${esc(a)}</strong><small>${esc(b)}</small></div></div>`).join("")}
+      <button class="btn ghost" style="margin:8px 0 14px" data-act="unit" data-arg="${u.id}">Ouvrir l'unité</button></details>`).join("")}`;
+  }).join("") || `<p class="mute" style="padding:20px 0">Aucune règle pour « ${esc(memoQ)} ».</p>`;
 }
 R.talk = () => {
   const units = L().units;
@@ -821,7 +949,8 @@ const A = {
   mic: (t, b) => { const el = document.getElementById(t); if (el) micStart(el, b, t === "sp" ? v => { if (q.done || !v.trim()) return; const best = Math.max(...q.cur.ans.map(a => similar(v, a))); answer(best >= 0.75, q.cur.ans[0], `Compris : « ${v} »`); } : null); },
   skipsp: () => { if (q.done) return; q.n = Math.max(1, q.n - 1); q.items.splice(q.i, 1); q.i--; next(); },
   next: () => next(), redo: () => startUnitQuiz(q.id),
-  quit: () => q.mode === "unit" ? go("unit", q.id) : go("review"),
+  quit: () => { clearInterval(chronoT); q.mode === "unit" ? go("unit", q.id) : ["place", "exam"].includes(q.mode) ? go("home") : go("review"); },
+  place: () => startPlace(), exam: lv => startExam(lv), chrono: () => startChrono(), hard: () => startReview("hard"),
   rev: () => startReview("due"), practice: () => startReview("free"), dictee: () => startReview("dict"),
   flashu: id => { const u = findUnit(id); startFlash(u.v.map(([t, f]) => ({ t, f })), "Flashcards · " + u.t, "unit", false, id); },
   flashall: () => startFlash(flashLearned(), "Flashcards · mots appris", "review", true),
@@ -866,6 +995,7 @@ document.addEventListener("submit", e => {
 });
 document.addEventListener("input", e => {
   if (e.target.id === "lexq") { lexQ = e.target.value; lexAll = false; lexRender(); }
+  if (e.target.id === "memoq") { memoQ = e.target.value; memoRender(); }
   if (e.target.dataset.set === "rate") $("#rv").textContent = (+e.target.value).toFixed(2) + "×";
 });
 document.addEventListener("change", e => {
