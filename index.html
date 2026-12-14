@@ -888,7 +888,7 @@ document.addEventListener("keydown", e => {
 /* ---------- PWA ---------- */
 const net = () => document.body.classList.toggle("offline", !navigator.onLine);
 addEventListener("online", net); addEventListener("offline", net); net();
-try { if ("serviceWorker" in navigator && window.top === window.self && /^(https:|http:\/\/localhost|http:\/\/127)/.test(location.href)) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
+try { if ("serviceWorker" in navigator && window.top === window.self && /^(https:|http:\/\/localhost|http:\/\/127)/.test(location.href)) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {}); } catch (e) {}
 
 checkBadges();
 go("home");
