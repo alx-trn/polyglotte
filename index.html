@@ -41,8 +41,8 @@ svg{flex:none}
 #off{display:none;font-size:12px;background:rgba(0,0,0,.25);padding:3px 9px;border-radius:99px;font-weight:800}
 body.offline #off{display:inline-block}
 @media(max-width:440px){#brand b{display:none}.seg button{min-width:40px}.chip{padding:6px 9px}}
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px max(4px,env(safe-area-inset-left)) calc(4px + var(--safe-b)) max(4px,env(safe-area-inset-right))}
-#nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 1px;font-size:11.5px;font-weight:800;color:var(--mute);border-radius:14px;position:relative;min-height:54px}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:4px max(4px,env(safe-area-inset-left)) calc(4px + var(--safe-b)) max(4px,env(safe-area-inset-right))}
+#nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11px;font-weight:800;color:var(--mute);border-radius:14px;position:relative;min-height:54px}
 #nav button svg{width:25px;height:25px}
 #nav button[aria-current=page]{color:var(--cl)}
 #nav button[aria-current=page] svg{background:var(--soft);border-radius:10px;padding:2px;width:34px;margin:-2px 0 -2px}
@@ -210,7 +210,7 @@ body.focus #nav{display:none}body.focus main{padding-bottom:calc(160px + var(--s
 .choice button{min-width:52px;height:42px;border-radius:12px;background:var(--soft);color:var(--cl);font-weight:900;padding:0 10px}
 .choice button[aria-pressed=true]{background:var(--c);color:#fff}
 .ctabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}.ctab h3{margin:0 0 8px;font-size:16px;color:var(--cl)}.cf{display:flex;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)}.cf:last-child{border:0}.cf span{color:var(--mute);font-size:14px;width:72px;flex:none}.cf b{flex:1;font-size:17px}
-.quests,.wod{margin-top:16px}.quests h3{margin:0;font-size:17px}.qrow{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.qrow:last-of-type{border:0}.qrow .qi{width:34px;height:34px;border-radius:11px;background:var(--soft);color:var(--cl);display:grid;place-items:center;flex:none}.qrow .qi svg{width:19px;height:19px}.qrow.ok .qi{background:var(--ok);color:#fff}.qrow>div{flex:1;min-width:0}.qrow b{display:block;font-size:15px;margin-bottom:5px}.qrow .bar{height:8px}.qrow .bar i{background:var(--c)}.qrow.ok .bar i{background:var(--ok)}.qrow small{font-weight:900;color:var(--mute);font-size:13px;white-space:nowrap}.qhead{display:flex;justify-content:space-between;align-items:center;margin:14px 0 2px}.qhead:first-child{margin-top:0}.pairs{display:grid;gap:8px}.pr{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}.pr>div{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:14px;padding:8px 10px;min-width:0}.pr strong{display:block}.pr small{color:var(--mute);font-size:13px}.pr i{font-style:normal;font-weight:900;color:var(--mute)}.tipc p{margin:0 0 10px}.tipc p:last-child{margin:0}
+.quests,.wod{margin-top:16px}.wrh{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.wh{background:var(--soft);border:2px solid transparent;border-radius:12px;padding:6px 10px;display:flex;flex-direction:column}.wh small{color:var(--mute);font-size:12px}.wh.on{border-color:var(--ok)}.wh.on b{color:var(--ok)}textarea.wrt{min-height:220px;height:220px;font-family:inherit;font-size:17px;line-height:1.5;resize:vertical}.mbar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--line)}.mbar i{display:block;height:100%}.mleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:14px}.mleg span{display:flex;align-items:center;gap:6px}.mleg i{width:12px;height:12px;border-radius:4px;display:inline-block}.quests h3{margin:0;font-size:17px}.qrow{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.qrow:last-of-type{border:0}.qrow .qi{width:34px;height:34px;border-radius:11px;background:var(--soft);color:var(--cl);display:grid;place-items:center;flex:none}.qrow .qi svg{width:19px;height:19px}.qrow.ok .qi{background:var(--ok);color:#fff}.qrow>div{flex:1;min-width:0}.qrow b{display:block;font-size:15px;margin-bottom:5px}.qrow .bar{height:8px}.qrow .bar i{background:var(--c)}.qrow.ok .bar i{background:var(--ok)}.qrow small{font-weight:900;color:var(--mute);font-size:13px;white-space:nowrap}.qhead{display:flex;justify-content:space-between;align-items:center;margin:14px 0 2px}.qhead:first-child{margin-top:0}.pairs{display:grid;gap:8px}.pr{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}.pr>div{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:14px;padding:8px 10px;min-width:0}.pr strong{display:block}.pr small{color:var(--mute);font-size:13px}.pr i{font-style:normal;font-weight:900;color:var(--mute)}.tipc p{margin:0 0 10px}.tipc p:last-child{margin:0}
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
 .mode{background:var(--card);box-shadow:var(--sh);border-radius:20px;padding:16px;text-align:left;display:flex;gap:14px;align-items:center;min-height:84px;border:2px solid transparent}
 .mode:hover{border-color:var(--c)}
@@ -363,6 +363,7 @@ button,.btn,.opt,.tok,.mode,.li,.tile,.pnode .info,.say,.x,.back,.choice button,
 </header>
 <nav id="nav" aria-label="Navigation">
   <button data-act="tab" data-arg="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5zM4 19.5A2 2 0 0 0 6 21h13"/></svg>Apprendre</button>
+  <button data-act="tab" data-arg="cours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg>Cours</button>
   <button data-act="tab" data-arg="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Réviser<span class="badge" id="due" hidden></span></button>
   <button data-act="tab" data-arg="lex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/></svg>Lexique</button>
   <button data-act="tab" data-arg="talk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Pratique</button>
@@ -380,6 +381,8 @@ button,.btn,.opt,.tok,.mode,.li,.tile,.pnode .info,.say,.x,.back,.choice button,
 <script src="content-themes.js"></script>
 <script src="content-expr.js"></script>
 <script src="content-sounds.js"></script>
+<script src="content-tracks.js"></script>
+<script src="content-write.js"></script>
 <script>
 {
 const C = window.COURSES;
@@ -452,8 +455,10 @@ const UP = id => (P().u[id] = P().u[id] || { g: 0, v: 0, x: 0, d: 0 });
 const unitPct = id => { const u = P().u[id] || {}; return ((u.g ? 1 : 0) + (u.v ? 1 : 0) + (u.x >= 70 ? 1 : 0) + (u.d ? 1 : 0)) / 4; };
 const TH = window.THEMES || {}; Object.values(TH).forEach(a => a.forEach(x => { x.s = []; x.c = []; }));
 const findTheme = id => { for (const k in TH) { const x = TH[k].find(y => y.id === id); if (x) return x; } };
-const findUnit = id => { if (id === "my") return { id: "my", t: "Mon carnet", v: P().my || [], s: [] }; if (id && id.startsWith("t_")) return findTheme(id); for (const k in C) { const u = C[k].units.find(x => x.id === id); if (u) return u; } };
-const unitNo = id => L().units.findIndex(u => u.id === id) + 1;
+const findUnit = id => { if (id === "my") return { id: "my", t: "Mon carnet", v: P().my || [], s: [] }; if (id && id.startsWith("t_")) return findTheme(id); for (const k in C) { const u = C[k].units.find(x => x.id === id); if (u) return u; } const t = trackOf(id); if (t) return t.units.find(x => x.id === id); };
+const TR = window.TRACKS || {};
+function trackOf(id) { if (typeof id !== "string") return null; for (const k in TR) for (const t of TR[k]) if (t.units.some(u => u.id === id)) return t; return null; }
+const unitNo = id => { const t = trackOf(id); return (t ? t.units : L().units).findIndex(u => u.id === id) + 1; };
 function addXP(n) { S.xp += n; const t = today(); S.days[t] = (S.days[t] || 0) + n; if (q && view === "quiz") q.xp = (q.xp || 0) + n; save(); header(); remDone(); qev("xp", n); }
 
 /* ---------- daily reminders (push via the free Cloudflare Worker) ---------- */
@@ -692,7 +697,9 @@ function header() {
   $("#streak").textContent = streak();
   const n = dueCards().length, b = $("#due"); b.hidden = !n; b.textContent = n;
   const hm = q && ["unit", "place", "exam"].includes(q.mode), tk = q && (q.mode === "story" || q.mode === "sound"), th = q && q.mode === "theme";
-  const cur = { unit: "home", grammar: "home", vocab: "home", quiz: hm ? "home" : tk ? "talk" : th ? "lex" : "review", done: hm ? "home" : tk ? "talk" : th ? "lex" : "review", flash: F && F.from === "unit" ? "home" : F && F.from === "theme" ? "lex" : "review", conj: "review", ctab: "review", theme: "lex", sounds: "talk", sound: "talk", dialog: "talk", memo: "review", story: "talk", audio: "talk", pron: "talk", notebook: "review" }[view] || view;
+  let cur = { unit: "home", grammar: "home", vocab: "home", quiz: hm ? "home" : tk ? "talk" : th ? "lex" : "review", done: hm ? "home" : tk ? "talk" : th ? "lex" : "review", flash: F && F.from === "unit" ? "home" : F && F.from === "theme" ? "lex" : "review", conj: "review", ctab: "review", track: "cours", write: "talk", wr: "talk", theme: "lex", sounds: "talk", sound: "talk", dialog: "talk", memo: "review", story: "talk", audio: "talk", pron: "talk", notebook: "review" }[view] || view;
+  const tid = ["quiz", "done"].includes(view) ? q && q.id : view === "dialog" ? D && D.id : arg;
+  if (["unit", "grammar", "vocab", "quiz", "done", "dialog", "flash"].includes(view) && trackOf(view === "flash" ? F && F.ret : tid)) cur = "cours";
   document.querySelectorAll("#nav button").forEach(x => x.toggleAttribute("aria-current", false));
   const nb = document.querySelector(`#nav [data-arg="${cur}"]`); if (nb) nb.setAttribute("aria-current", "page");
   try { document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.documentElement).getPropertyValue("--c").trim(); } catch (e) {}
@@ -704,6 +711,7 @@ function go(v, a) {
   V.innerHTML = (R[v] || R.home)(a); header();
   if (v === "lex") lexRender();
   if (v === "memo") memoRender();
+  if (v === "wr") wrLive();
   window.scrollTo(0, 0);
   const f = V.querySelector("[autofocus]"); if (f && matchMedia("(pointer:fine)").matches) f.focus();
 }
@@ -748,7 +756,8 @@ R.home = () => {
 R.unit = id => {
   const u = findUnit(id), p = UP(id);
   const st = [["g", "Grammaire", u.g.t, p.g, I.book], ["v", "Vocabulaire", u.v.length + " mots et " + u.s.length + " phrases", p.v, I.cards], ["x", "Exercices", p.x ? `Meilleur score : ${p.x} %` : "QCM, écoute, dictée, traduction…", p.x >= 70, I.check], ["d", "Dialogue", u.d.t, p.d, I.chat]];
-  return `<button class="back" data-act="tab" data-arg="home">${I.back}Parcours</button>
+  const tr = trackOf(id);
+  return `${tr ? `<button class="back" data-act="track" data-arg="${tr.id}">${I.back}${esc(tr.t)}</button>` : `<button class="back" data-act="tab" data-arg="home">${I.back}Parcours</button>`}
   <div class="uhead"><div class="ic">${uic(id)}</div><div><span style="font-weight:800;opacity:.85">Unité ${unitNo(id)}${u.lv ? " · " + u.lv : ""}</span><h1>${esc(u.t)}</h1><p>${esc(u.sub)}</p></div></div>
   <div class="tiles">${st.map(([k, a, b, ok, ic]) => `<button class="tile${ok ? " ok" : ""}" data-act="step" data-arg="${k}"><span class="ic">${ok ? I.ok : ic}</span><b>${a}</b><span>${esc(b)}</span></button>`).join("")}</div>
   <div class="row" style="margin-top:14px"><button class="btn ghost" data-act="flashu" data-arg="${id}">${I.cards}Flashcards de l'unité</button></div>`;
@@ -1049,6 +1058,7 @@ function lexRender() {
   const rows = [];
   L().units.forEach((u, ui) => { u.v.forEach(([t, f], i) => rows.push({ t, f, id: `${u.id}:v${i}`, u: "unité " + (ui + 1) })); u.s.forEach(([t, f], i) => rows.push({ t: t.split("|")[0], f, id: `${u.id}:s${i}`, u: "unité " + (ui + 1), s: 1 })); });
   (TH[S.lang] || []).forEach(x => x.v.forEach(([t, f], i) => rows.push({ t, f, id: `${x.id}:v${i}`, u: x.t.toLowerCase() })));
+  (TR[S.lang] || []).forEach(tr => tr.units.forEach(u => { u.v.forEach(([t, f], i) => rows.push({ t, f, id: `${u.id}:v${i}`, u: tr.t.toLowerCase() })); u.s.forEach(([t, f], i) => rows.push({ t: t.split("|")[0], f, id: `${u.id}:s${i}`, u: tr.t.toLowerCase(), s: 1 })); }));
   let hit = qq ? rows.filter(r => deacc(norm(r.t + " " + r.f)).includes(qq)) : rows.filter(r => !r.s);
   const more = !lexAll && hit.length > 80; if (more) hit = hit.slice(0, 80);
   box.innerHTML = hit.length ? hit.map(r => { const has = !!P().cards[r.id]; return `<div class="lx">${sayBtn(r.t)}<div><strong>${esc(r.t)}</strong><span>${esc(r.f)} · ${esc(r.u)}</span></div><button class="add" data-act="addcard" data-arg="${r.id}" ${has ? "disabled" : ""}>${has ? "Appris" : "+ Réviser"}</button></div>`; }).join("") + (more ? `<button class="btn ghost full" style="margin-top:12px" data-act="lexmore">Tout afficher</button>` : "")
@@ -1119,6 +1129,66 @@ function startConj() {
   startQuiz({ mode: "conj", items });
 }
 
+/* ---------- courses (tracks), writing, mastery ---------- */
+const trPct = t => t.units.reduce((s, u) => s + unitPct(u.id), 0) / t.units.length;
+R.cours = () => {
+  const ts = TR[S.lang] || [];
+  return `<h1>Cours</h1><p class="mute">Des parcours spécialisés, en plus du parcours principal, pour les situations qui comptent vraiment. Chaque unité a sa grammaire, son vocabulaire, ses exercices et son dialogue.</p>
+  <div class="list" style="margin-top:14px">${ts.map(t => { const p = Math.round(trPct(t) * 100); return `<button class="li${p === 100 ? " ok" : ""}" data-act="track" data-arg="${t.id}"><span class="ic">${p === 100 ? I.ok : I[t.ic] || I.book}</span><div><b>${esc(t.t)}</b><span>${t.lv} · ${t.units.length} unités · ${esc(t.sub)}${p ? ` · ${p} %` : ""}</span></div></button>`; }).join("")}</div>
+  <p class="mute" style="margin-top:18px;font-size:14px">Les mots et phrases de ces cours rejoignent vos révisions et le Lexique, comme ceux du parcours principal.</p>`;
+};
+R.track = id => {
+  const t = (TR[S.lang] || []).find(x => x.id === id); if (!t) return R.cours();
+  const next = t.units.find(u => unitPct(u.id) < 1);
+  return `<button class="back" data-act="tab" data-arg="cours">${I.back}Cours</button>
+  <div class="sec" style="margin-top:6px"><h1 style="margin:0">${esc(t.t)}</h1><span class="pill">${t.units.filter(u => unitPct(u.id) === 1).length}/${t.units.length}</span></div>
+  <p class="mute">${esc(t.sub)} · niveau conseillé : ${t.lv}</p>
+  <div class="path" style="margin-top:12px">${t.units.map((u, i) => { const pc = Math.round(unitPct(u.id) * 100);
+    return `<button class="pnode${pc === 100 ? " done" : ""}${u === next ? " cur" : ""}" data-act="unit" data-arg="${u.id}"><span class="ring" style="--p:${pc}"><span>${pc === 100 ? I.ok : I[t.ic] || I.book}</span></span><div class="info"><small>Unité ${i + 1}${pc && pc < 100 ? ` · ${pc} %` : ""}</small><h3>${esc(u.t)}</h3><p>${esc(u.sub)}</p></div></button>`; }).join("")}</div>`;
+};
+const WR = window.WRITING || {};
+const findWr = id => (WR[S.lang] || []).find(x => x.id === id);
+const countW = t => (t.trim().match(/\S+/g) || []).length;
+let wrT = null;
+R.write = () => {
+  const ws = WR[S.lang] || [], wd = P().wr || {};
+  return `<button class="back" data-act="tab" data-arg="talk">${I.back}Pratique</button><h1>Écriture guidée</h1>
+  <p class="mute">Écrire, c'est préparer ce que vous direz à l'oral. Choisissez un sujet, placez les tournures proposées, puis comparez avec le texte modèle.</p>
+  <div class="list" style="margin-top:12px">${ws.map(x => { const d = wd[x.id] && wd[x.id].done; return `<button class="li${d ? " ok" : ""}" data-act="wr" data-arg="${x.id}"><span class="ic">${d ? I.ok : I.pen}</span><div><b>${esc(x.t)}</b><span>${x.lv} · ${d ? `${countW(wd[x.id].t)} mots écrits` : `environ ${x.min} mots`}</span></div></button>`; }).join("")}</div>`;
+};
+R.wr = id => {
+  const x = findWr(id); if (!x) return R.write();
+  const o = (P().wr || {})[id] || { t: "", done: 0 };
+  return `<button class="back" data-act="tab" data-arg="write">${I.back}Écriture guidée</button>
+  <h1 style="margin-bottom:4px">${esc(x.t)}</h1><p class="mute" style="margin-top:0">${x.lv} · environ ${x.min} mots</p>
+  <div class="card tipc" style="margin-bottom:14px"><p><b>${esc(x.p)}</b></p></div>
+  <div class="sec"><h2>Tournures à placer</h2><span class="pill" id="wrhit">0/${x.h.length}</span></div>
+  <div class="wrh">${x.h.map(([a, b], i) => `<span class="wh" data-i="${i}" title="${esc(b)}"><b>${esc(a)}</b><small>${esc(b)}</small></span>`).join("")}</div>
+  ${o.done ? `<div class="card" style="margin:14px 0"><h3 style="margin-top:0">Votre texte</h3><p style="white-space:pre-wrap;margin:0">${esc(o.t)}</p></div>
+  <div class="card" style="margin-bottom:14px"><div class="sec" style="margin:0 0 6px"><h3 style="margin:0">Texte modèle</h3>${sayBtn(x.m)}</div><p style="white-space:pre-wrap;margin:0">${esc(x.m)}</p></div>
+  <p class="mute">Comparez : les tournures, les temps, l'ordre des mots. Lisez ensuite votre texte à voix haute, c'est un excellent entraînement à l'oral.</p>
+  <div class="row"><button class="btn ghost" data-act="wredit" data-arg="${id}">Modifier mon texte</button><button class="btn" data-act="tab" data-arg="write">Autre sujet</button></div>`
+  : `<textarea class="inp wrt" id="wrt" lang="${S.lang}" spellcheck="false" autocapitalize="sentences" placeholder="Écrivez votre texte en ${esc(L().name.toLowerCase())}…">${esc(o.t)}</textarea>
+  ${accentRow("wrt")}
+  <p class="mute" id="wrc" style="margin:10px 0">0 mot</p><button class="btn full" data-act="wrdone" data-arg="${id}">J'ai fini, voir le modèle</button>`}`;
+};
+function wrLive() {
+  const x = findWr(arg); if (!x) return;
+  const el = $("#wrt"), t = el ? el.value : ((P().wr || {})[arg] || {}).t || "", n = deacc(norm(t)); let hit = 0;
+  V.querySelectorAll(".wh").forEach(w => { const h = x.h[+w.dataset.i][0].split(" … ")[0], ok = n.includes(deacc(norm(h))); w.classList.toggle("on", ok); if (ok) hit++; });
+  const c = $("#wrc"), k = countW(t); if (c) c.textContent = `${k} mot${k > 1 ? "s" : ""}${k >= x.min ? " · objectif atteint" : ` sur ${x.min} environ`}`;
+  const p = $("#wrhit"); if (p) p.textContent = `${hit}/${x.h.length}`;
+}
+function masteryCard() {
+  const cs = Object.values(P().cards); if (!cs.length) return "";
+  const a = cs.filter(c => c.b <= 1).length, b = cs.filter(c => c.b >= 2 && c.b <= 4).length, m = cs.filter(c => c.b >= 5).length, n = cs.length;
+  const seg = (v, col) => v ? `<i style="width:${v / n * 100}%;background:${col}"></i>` : "";
+  return `<div class="sec"><h2>Mémorisation</h2><span class="pill">${n} éléments</span></div>
+  <div class="card"><div class="mbar">${seg(m, "var(--ok)")}${seg(b, "var(--c)")}${seg(a, "color-mix(in srgb,var(--c) 30%,var(--card))")}</div>
+  <div class="mleg"><span><i style="background:var(--ok)"></i><b>${m}</b> maîtrisés</span><span><i style="background:var(--c)"></i><b>${b}</b> en cours</span><span><i style="background:color-mix(in srgb,var(--c) 30%,var(--card))"></i><b>${a}</b> nouveaux</span></div>
+  <p class="mute" style="font-size:13px;margin:10px 0 0">Un élément est maîtrisé quand vous l'avez retrouvé sans erreur à 16 jours d'écart ou plus.</p></div>`;
+}
+
 /* ---------- difficult sounds ---------- */
 const SN = window.SOUNDS || {};
 const findSound = id => (SN[S.lang] || []).find(x => x.id === id);
@@ -1154,7 +1224,7 @@ function startSound(id) {
 }
 
 /* ---------- quests ---------- */
-const QD = [["xp", "Gagner 50 points", 50, "star"], ["good", "Donner 20 bonnes réponses", 20, "check"], ["quiz", "Terminer 2 séries d'exercices", 2, "target"], ["perfect", "Réussir une série sans faute", 1, "trophy"], ["rev", "Faire une séance de révision", 1, "past"], ["conj", "", 8, "pen"], ["story", "Lire une histoire jusqu'au bout", 1, "book"], ["sound", "Travailler un son difficile", 1, "say"], ["dlg", "Terminer un dialogue", 1, "chat"], ["new", "Apprendre 10 nouveaux mots", 10, "cards"]];
+const QD = [["xp", "Gagner 50 points", 50, "star"], ["good", "Donner 20 bonnes réponses", 20, "check"], ["quiz", "Terminer 2 séries d'exercices", 2, "target"], ["perfect", "Réussir une série sans faute", 1, "trophy"], ["rev", "Faire une séance de révision", 1, "past"], ["conj", "", 8, "pen"], ["story", "Lire une histoire jusqu'au bout", 1, "book"], ["sound", "Travailler un son difficile", 1, "say"], ["dlg", "Terminer un dialogue", 1, "chat"], ["new", "Apprendre 10 nouveaux mots", 10, "cards"], ["write", "Écrire un texte guidé", 1, "pen"]];
 const QW = [["xp", "Gagner 400 points", 400, "star"], ["quiz", "Terminer 12 séries d'exercices", 12, "target"], ["goal", "Atteindre l'objectif 5 jours", 5, "flame"], ["new", "Apprendre 50 nouveaux mots", 50, "cards"], ["perfect", "Faire 3 sans-faute", 3, "trophy"], ["dlg", "Terminer 4 dialogues", 4, "chat"]];
 const weekNo = () => Math.floor((today() + 3) / 7);
 function seeded(arr, seed, n) { let x = seed % 2147483647 || 1; const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { x = x * 16807 % 2147483647; const j = x % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); }
@@ -1223,7 +1293,7 @@ function utter(text, lang, rate) {
 }
 const DICTS = {};
 function lookWord(w) {
-  if (!DICTS[S.lang]) { const m = {}; [...L().units, ...(TH[S.lang] || [])].forEach(u => u.v.forEach(([t, f], i) => vocabAnswers(t).forEach(a => { const k = deacc(norm(a)); if (k && !m[k]) m[k] = [t, f, `${u.id}:v${i}`]; }))); DICTS[S.lang] = m; }
+  if (!DICTS[S.lang]) { const m = {}; [...L().units, ...(TH[S.lang] || []), ...(TR[S.lang] || []).flatMap(t => t.units)].forEach(u => u.v.forEach(([t, f], i) => vocabAnswers(t).forEach(a => { const k = deacc(norm(a)); if (k && !m[k]) m[k] = [t, f, `${u.id}:v${i}`]; }))); DICTS[S.lang] = m; }
   const m = Object.assign({}, DICTS[S.lang]); (P().my || []).forEach((x, i) => { if (x) { const k = deacc(norm(x[0])); if (!m[k]) m[k] = [x[0], x[1], `my:v${i}`]; } });
   const k = deacc(norm(w));
   for (const c of [k, k.replace(/'s$/, ""), k.replace(/es$/, ""), k.replace(/s$/, ""), k.replace(/^(the|a|an|el|la|los|las|un|una) /, "")]) if (m[c]) return m[c];
@@ -1340,7 +1410,9 @@ function memoRender() {
 R.talk = () => {
   const units = L().units;
   const sts = ST[S.lang] || [], st = P().st || {};
+  const ws = WR[S.lang] || [], wd = P().wr || {};
   return `<h1>Pratique</h1>
+  ${ws.length ? `<button class="mode" style="width:100%;margin-bottom:6px" data-act="tab" data-arg="write"><span class="ic">${I.pen}</span><div><b>Écriture guidée</b><span>${ws.filter(x => wd[x.id] && wd[x.id].done).length}/${ws.length} textes écrits · des sujets pour s'exprimer, avec un texte modèle</span></div></button>` : ""}
   <div class="sec"><h2>Histoires</h2><span class="pill">${sts.filter(x => st[x.id] != null).length}/${sts.length}</span></div>
   <div class="list">${sts.map(x => { const d = st[x.id] != null; return `<button class="li${d ? " ok" : ""}" data-act="story" data-arg="${x.id}"><span class="ic">${d ? I.ok : I.book}</span><div><b>${esc(x.t)}</b><span>${x.lv} · ${esc(x.fr)}${d ? ` · ${st[x.id]} %` : ""}</span></div></button>`; }).join("")}</div>
   <div class="sec"><h2>Oral</h2></div>
@@ -1363,6 +1435,7 @@ R.stats = () => {
   return `<h1>Progrès</h1>
   <div class="kpis"><div class="kpi"><b>${S.xp}</b><span>points au total</span></div><div class="kpi"><b>${streak()}</b><span>jours d'affilée</span></div><div class="kpi"><b>${goals}</b><span>objectifs atteints</span></div>
   ${Object.keys(C).map(k => `<div class="kpi"><b>${words(k)}</b><span>mots en ${C[k].name.toLowerCase()}</span></div>`).join("")}</div>
+  ${masteryCard()}
   <div class="sec"><h2>Activité</h2><span class="pill">${weeks} semaines</span></div>
   <div class="card"><div class="heat">${cells.join("")}</div><div class="legend">Moins <i style="background:var(--line)"></i><i style="background:color-mix(in srgb,var(--c) 35%,var(--card))"></i><i style="background:color-mix(in srgb,var(--c) 65%,var(--card))"></i><i style="background:var(--c)"></i> Objectif atteint</div></div>
   <div class="sec"><h2>Badges</h2><span class="pill">${Object.keys(S.badges).length}/${BADGES.length}</span></div>
@@ -1445,7 +1518,7 @@ async function initCloud() {
 /* ---------- events ---------- */
 const A = {
   tab: a => go(a), unit: a => go("unit", a),
-  lang: a => { S.lang = a; save(); go(["stats", "review", "talk", "lex", "conj", "sounds"].includes(view) ? view : "home"); },
+  lang: a => { S.lang = a; save(); go(["stats", "review", "talk", "lex", "conj", "sounds", "cours", "write"].includes(view) ? view : "home"); },
   step: k => { const id = arg; if (k === "g") go("grammar", id); else if (k === "v") go("vocab", id); else if (k === "x") startUnitQuiz(id); else { go("dialog", id); dlgStep(); } },
   gdone: id => { const p = UP(id); if (!p.g) { p.g = 1; addXP(5); } save(); go("vocab", id); },
   vdone: id => { const p = UP(id); if (!p.v) { p.v = 1; addXP(5); } save(); startUnitQuiz(id); },
@@ -1474,6 +1547,10 @@ const A = {
   quit: () => { clearInterval(chronoT); q.mode === "story" ? go("story", q.id) : q.mode === "theme" ? go("theme", q.id) : q.mode === "sound" ? go("sound", q.id) : q.mode === "conj" ? go("conj") : q.mode === "unit" ? go("unit", q.id) : ["place", "exam"].includes(q.mode) ? go("home") : go("review"); },
   story: id => go("story", id),
   theme: id => go("theme", id),
+  track: id => go("track", id),
+  wr: id => go("wr", id),
+  wrdone: id => { const w = findWr(id), t = ($("#wrt") || {}).value || ""; if (countW(t) < 5) return toast("Écrivez d'abord quelques phrases."); const o = P().wr = P().wr || {}, first = !(o[id] && o[id].done); o[id] = { t, done: 1 }; save(); if (first) addXP(30); qev("write"); go("wr", id); badgeToast(); },
+  wredit: id => { const o = P().wr = P().wr || {}; if (o[id]) o[id].done = 0; save(); go("wr", id); },
   snd: id => go("sound", id),
   sndgo: id => startSound(id),
   thlearn: id => startTheme(id),
@@ -1572,6 +1649,7 @@ document.addEventListener("submit", e => {
 document.addEventListener("input", e => {
   if (e.target.id === "lexq") { lexQ = e.target.value; lexAll = false; lexRender(); }
   if (e.target.id === "memoq") { memoQ = e.target.value; memoRender(); }
+  if (e.target.id === "wrt") { const o = P().wr = P().wr || {}; o[arg] = { t: e.target.value, done: 0 }; wrLive(); clearTimeout(wrT); wrT = setTimeout(save, 600); }
   if (e.target.dataset.set === "rate") $("#rv").textContent = (+e.target.value).toFixed(2) + "×";
 });
 document.addEventListener("change", e => {
