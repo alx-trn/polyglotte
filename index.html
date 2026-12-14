@@ -343,6 +343,7 @@ button,.btn,.opt,.tok,.mode,.li,.tile,.pnode .info,.say,.x,.back,.choice button,
  #nav button:hover:not([aria-current]){color:var(--ink);background:color-mix(in srgb,var(--card) 70%,transparent)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.synccode{font:900 clamp(20px,5vw,26px)/1.2 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--c);background:var(--soft);border-radius:14px;padding:12px 16px;text-align:center;margin:10px 0;user-select:all;-webkit-user-select:all}
 </style>
 </head>
 <body>
@@ -424,7 +425,7 @@ if (!C[S.lang]) S.lang = "en";
 for (const k of Object.keys(S.p)) if (!C[k]) delete S.p[k];
 let view = "home", arg = null, q = null, D = null, F = null, lexQ = "", lexAll = false;
 let DB = null, UID = null, pushT = null, DICT = null, micRun = null, micH = null;
-const save = () => { S.ts = Date.now(); try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} schedulePush(); clearTimeout(save.m); save.m = setTimeout(writeMeta, 800); };
+const save = () => { S.ts = Date.now(); try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} schedulePush(); if (S.sync) { clearTimeout(save.s); save.s = setTimeout(() => syncPush(), 3000); } clearTimeout(save.m); save.m = setTimeout(writeMeta, 800); };
 const P = (k = S.lang) => (S.p[k] = S.p[k] || { u: {}, cards: {} });
 const L = () => C[S.lang];
 const UP = id => (P().u[id] = P().u[id] || { g: 0, v: 0, x: 0, d: 0 });
@@ -473,6 +474,64 @@ async function remOff() {
   try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) {}
   if (r.ep) api("/unsubscribe", { endpoint: r.ep }).catch(() => {});
   S.rem = { on: false, t: r.t || "19:00" }; save(); go("stats");
+}
+/* ---------- automatic sync between devices (same Worker) ---------- */
+const syncData = x => { const o = Object.assign({}, x); delete o.rem; delete o.sync; delete o.syncAt; return JSON.stringify(o); };
+function mergeState(a, b) {
+  const n = (a.ts || 0) >= (b.ts || 0) ? a : b, o = n === a ? b : a, r = JSON.parse(JSON.stringify(n));
+  const mx = (x, y) => Math.max(+x || 0, +y || 0);
+  ["xp", "perfect", "pron100"].forEach(k => { r[k] = mx(a[k], b[k]); });
+  r.days = Object.assign({}, o.days); for (const k in n.days || {}) r.days[k] = mx(r.days[k], n.days[k]);
+  r.badges = Object.assign({}, o.badges, n.badges);
+  r.p = r.p || {};
+  for (const lg in o.p || {}) {
+    const y = o.p[lg], x = r.p[lg] = r.p[lg] || { u: {}, cards: {} };
+    x.u = x.u || {}; x.cards = x.cards || {};
+    for (const id in y.u || {}) { const p = x.u[id], q2 = y.u[id]; x.u[id] = p ? { g: mx(p.g, q2.g), v: mx(p.v, q2.v), x: mx(p.x, q2.x), d: mx(p.d, q2.d) } : q2; }
+    for (const id in y.cards || {}) if (!x.cards[id]) x.cards[id] = y.cards[id];
+    if (y.my) { x.my = x.my || []; for (let i = 0; i < y.my.length; i++) if (x.my[i] === undefined) x.my[i] = y.my[i]; }
+    ["st", "ex"].forEach(k => { if (y[k]) { x[k] = x[k] || {}; for (const id in y[k]) x[k][id] = mx(x[k][id], y[k][id]); } });
+    if (y.best) x.best = mx(x.best, y.best);
+    if (!x.start && y.start) x.start = y.start;
+  }
+  r.rem = a.rem; r.sync = a.sync; r.syncAt = a.syncAt; r.ts = mx(a.ts, b.ts);
+  return r;
+}
+const syncApi = (path, body) => fetch(PUSH + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(r => r.json());
+async function syncPush() {
+  if (!S.sync || !PUSH || !navigator.onLine) return false;
+  try { const r = await syncApi("/sync/put", { code: S.sync, data: syncData(S), ts: S.ts || Date.now() }); if (r.ok) { S.syncAt = Date.now(); try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} } return !!r.ok; } catch (e) { return false; }
+}
+async function syncPull(join) {
+  if (!S.sync || !PUSH || !navigator.onLine) return "off";
+  try {
+    const r = await syncApi("/sync/get", { code: S.sync });
+    if (!r.ok) return "err";
+    if (!r.data) { if (join) return "unknown"; await syncPush(); return "pushed"; }
+    const remote = JSON.parse(r.data), merged = mergeState(S, remote);
+    const changed = syncData(merged) !== syncData(S);
+    S = Object.assign(blank(), merged); S.set = Object.assign(blank().set, S.set); S.syncAt = Date.now();
+    try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {}
+    if (syncData(S) !== r.data) await syncPush();
+    if (changed && ["home", "unit", "review", "talk", "stats", "lex"].includes(view)) go(view, arg); else header();
+    return "ok";
+  } catch (e) { return "err"; }
+}
+const syncCode = () => { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", v = crypto.getRandomValues(new Uint8Array(16)); return Array.from(v, x => A[x % 32]).join(""); };
+const fmtCode = c => c.replace(/(.{4})(?=.)/g, "$1-");
+function syncCard() {
+  if (!PUSH || window.top !== window.self) return "";
+  const ago = S.syncAt ? Math.round((Date.now() - S.syncAt) / 60000) : null;
+  return `<div class="sec"><h2>Synchronisation</h2>${S.sync ? `<span class="pill">Activée</span>` : ""}</div>
+  <div class="card">${S.sync ? `<p style="margin-top:0">Votre progression se synchronise automatiquement. Sur votre autre appareil, ouvrez Progrès et entrez ce code :</p>
+   <p class="synccode">${fmtCode(S.sync)}</p>
+   <p class="mute" style="font-size:14px">${ago === null ? "Pas encore synchronisé." : ago < 1 ? "Dernière synchronisation : à l'instant." : `Dernière synchronisation : il y a ${ago < 60 ? ago + " min" : Math.round(ago / 60) + " h"}.`} Gardez ce code pour vous : il donne accès à votre progression.</p>
+   <div class="row"><button class="btn" data-act="syncnow">Synchroniser maintenant</button><button class="btn ghost" data-act="synccopy">Copier le code</button><button class="btn ghost" data-act="syncoff">Arrêter sur cet appareil</button></div>`
+  : `<p style="margin-top:0">Retrouvez la même progression sur votre iPhone et votre PC, sans rien copier à chaque fois.</p>
+   <div class="row"><button class="btn" data-act="syncon">Activer sur cet appareil</button></div>
+   <p class="mute" style="margin:16px 0 8px">Déjà activée sur un autre appareil ? Entrez son code :</p>
+   <div class="row" style="flex-wrap:nowrap"><input class="inp" id="syncin" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="btn ghost" data-act="syncjoin">Rejoindre</button></div>`}
+   <p id="syncm" class="mute" aria-live="polite" style="margin:10px 0 0"></p></div>`;
 }
 function remCard() {
   const r = S.rem || { on: false, t: "19:00" };
@@ -1125,6 +1184,7 @@ R.stats = () => {
   </div>
   ${TTS ? "" : `<p class="mute">La synthèse vocale n'est pas disponible dans ce navigateur : les boutons d'écoute sont masqués.</p>`}
   ${remCard()}
+  ${syncCard()}
   <div class="sec"><h2>Sauvegarde</h2></div>
   <p class="mute">${DB ? "Dans Claude, votre progression est synchronisée automatiquement entre vos appareils. Pour la passer vers la version installée, utilisez le code ci-dessous." : "Votre progression est enregistrée sur cet appareil. Pour la transférer vers un autre appareil, copiez le code et collez-le de l'autre côté."}</p>
   <textarea class="inp" id="bk" spellcheck="false" placeholder="Collez ici un code de sauvegarde pour l'importer"></textarea>
@@ -1245,6 +1305,18 @@ const A = {
     if (PR.ok >= n * 0.8) confetti();
   },
   pronnew: () => go("pron", "new"),
+  syncon: async () => { S.sync = syncCode(); save(); const ok = await syncPush(); go("stats"); const m = $("#syncm"); if (m) m.textContent = ok ? "Synchronisation activée. Entrez ce code sur votre autre appareil." : "Code créé. La première synchronisation se fera dès que vous serez en ligne."; },
+  syncjoin: async () => {
+    const c = (($("#syncin") || {}).value || "").toUpperCase().replace(/[^A-Z0-9]/g, ""), m = $("#syncm");
+    if (!/^[A-Z2-9]{16}$/.test(c)) { m.textContent = "Ce code n'est pas valide : il contient 16 caractères."; return; }
+    const prev = S.sync; S.sync = c; m.textContent = "Connexion…";
+    const r = await syncPull(true);
+    if (r === "ok") { save(); go("stats"); toast(`${I.ok}<span>Appareils synchronisés</span>`); }
+    else { S.sync = prev; m.textContent = r === "unknown" ? "Code inconnu. Vérifiez-le sur l'autre appareil." : "Connexion impossible. Vérifiez internet et réessayez."; }
+  },
+  syncnow: async () => { const m = $("#syncm"); m.textContent = "Synchronisation…"; const r = await syncPull(); if (r === "ok" || r === "pushed") { go("stats"); $("#syncm").textContent = "Synchronisé."; } else m.textContent = "Connexion impossible pour l'instant."; },
+  synccopy: async () => { const m = $("#syncm"); try { await navigator.clipboard.writeText(fmtCode(S.sync)); m.textContent = "Code copié."; } catch (e) { m.textContent = "Code : " + fmtCode(S.sync); } },
+  syncoff: (_, b) => { if (!b.dataset.c) { b.dataset.c = 1; b.textContent = "Confirmer l'arrêt"; return; } delete S.sync; delete S.syncAt; save(); go("stats"); },
   remon: () => remEnable(($("#remt") || {}).value || "19:00"),
   remoff: () => remOff(),
   remtest: async () => { const m = $("#remm"); try { const r = await api("/test", { endpoint: S.rem.ep }); m.textContent = r.ok && r.status >= 200 && r.status < 300 ? "Notification envoyée : elle arrive dans quelques secondes." : "L'envoi a échoué. Désactivez puis réactivez les rappels."; } catch (e) { m.textContent = "Pas de connexion internet."; } },
@@ -1327,6 +1399,9 @@ try { if ("serviceWorker" in navigator && window.top === window.self && /^(https
 checkBadges();
 go("home");
 writeMeta();
+if (S.sync) syncPull();
+document.addEventListener("visibilitychange", () => { if (!S.sync) return; if (document.visibilityState === "visible") syncPull(); else syncPush(); });
+addEventListener("online", () => syncPull());
 setTimeout(initCloud, 0);
 }
 </script>

@@ -28,6 +28,7 @@ export class Hub extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
+    this.sql.exec("CREATE TABLE IF NOT EXISTS sync (code TEXT PRIMARY KEY, data TEXT, ts INTEGER)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS subs (endpoint TEXT PRIMARY KEY, at INTEGER, tz TEXT, last TEXT, done TEXT, created INTEGER)");
   }
   async keys() {
@@ -44,6 +45,17 @@ export class Hub extends DurableObject {
     if (u.pathname === "/key") return json({ key: (await this.keys()).pub });
     if (req.method !== "POST") return json({ ok: true, service: "polyglotte-push" });
     let b; try { b = await req.json(); } catch (e) { return json({ error: "json" }, 400); }
+    if (u.pathname === "/sync/get" || u.pathname === "/sync/put") {
+      const code = String(b.code || "");
+      if (!/^[A-Z2-9]{16}$/.test(code)) return json({ error: "code" }, 400);
+      if (u.pathname === "/sync/get") { const r = this.sql.exec("SELECT data, ts FROM sync WHERE code = ?", code).toArray()[0]; return json(r ? { ok: true, data: r.data, ts: r.ts } : { ok: true, data: null, ts: 0 }); }
+      const data = String(b.data || ""), ts = +b.ts || Date.now();
+      if (!data || data.length > 1500000) return json({ error: "size" }, 413);
+      const exists = this.sql.exec("SELECT 1 FROM sync WHERE code = ?", code).toArray().length;
+      if (!exists && this.sql.exec("SELECT COUNT(*) AS n FROM sync").one().n >= 200) return json({ error: "full" }, 429);
+      this.sql.exec("INSERT INTO sync (code, data, ts) VALUES (?, ?, ?) ON CONFLICT(code) DO UPDATE SET data = excluded.data, ts = excluded.ts", code, data, ts);
+      return json({ ok: true });
+    }
     const ep = String(b.endpoint || "");
     if (!/^https:\/\/[^\s]+$/.test(ep) || ep.length > 1000) return json({ error: "endpoint" }, 400);
     if (u.pathname === "/subscribe") {
