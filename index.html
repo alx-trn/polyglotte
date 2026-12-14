@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Polyglotte</title>
-<meta name="claude:search" content="Polyglotte est une application pour apprendre l'anglais et l'espagnol depuis le français, qui fonctionne hors ligne. On y suit des unités de grammaire et de vocabulaire, on fait des exercices (QCM, écoute, phrases à remettre dans l'ordre, traduction), on pratique des dialogues et on révise avec la répétition espacée. Interface colorée bleue ou rouge selon la langue, avec barre d'onglets en bas sur mobile, comparable à Duolingo ou Babbel.">
+<meta name="claude:search" content="Polyglotte est une application pour apprendre l'anglais, l'espagnol et l'italien depuis le français, qui fonctionne hors ligne. On y suit des unités de grammaire et de vocabulaire, on fait des exercices (QCM, écoute, phrases à remettre dans l'ordre, traduction), on pratique des dialogues on discute avec un partenaire IA qui corrige chaque phrase et on révise avec la répétition espacée. Interface colorée bleue ou rouge selon la langue, avec barre d'onglets en bas sur mobile, comparable à Duolingo ou Babbel.">
 <meta name="theme-color" content="#2350d8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -170,6 +170,16 @@ textarea.inp{min-height:90px;font-size:14px;font-family:ui-monospace,Menlo,monos
 .dl{display:grid;gap:10px}
 .done-hero{text-align:center;padding:30px 0}
 .done-hero .big{font-size:64px;font-weight:900;color:var(--c);line-height:1}
+.nomic .mic{display:none!important}
+.mic.rec{background:var(--bad)!important;color:#fff!important;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--bad) 25%,transparent)}}
+.row .inp{flex:1}.row .say{width:56px;height:56px;border-radius:16px}
+.bub.fix{align-self:flex-end;background:color-mix(in srgb,var(--acc) 30%,var(--card));color:var(--ink);font-size:15px}
+.bub.fix small{opacity:.85}
+.bub.m.good::after{content:"✓";margin-left:6px;font-weight:900;color:var(--acc)}
+.bub.typing{opacity:.6}
+.sel{min-height:48px;font-size:16px;padding:0 14px;border-radius:14px;border:0;background:#fff;color:#141821;font-weight:700;flex:1 1 160px}
+.aif{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + var(--safe-b))}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -211,6 +221,7 @@ const ICON = {
   v: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="16" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>',
   x2: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
   d: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>',
   ok: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
 };
 
@@ -219,7 +230,7 @@ const blank = () => ({ lang: "en", xp: 0, days: {}, set: { rate: 0.9, auto: true
 let S;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(K)) || {}); } catch (e) { S = blank(); }
 S.set = Object.assign(blank().set, S.set);
-const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} };
+const save = () => { S.ts = Date.now(); try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} if (typeof schedulePush === "function") schedulePush(); };
 const P = () => (S.p[S.lang] = S.p[S.lang] || { u: {}, cards: {} });
 const L = () => C[S.lang];
 const UP = id => (P().u[id] = P().u[id] || { g: 0, v: 0, x: 0, d: 0 });
@@ -279,13 +290,13 @@ function header() {
   $("#streak").textContent = streak();
   const n = dueCards().length, b = $("#due"); b.hidden = !n; b.textContent = n;
   document.querySelectorAll("#nav button").forEach(x => x.toggleAttribute("aria-current", false));
-  const cur = { home: "home", unit: "home", grammar: "home", vocab: "home", quiz: q && q.mode === "review" ? "review" : "home", review: "review", talk: "talk", dialog: "talk", stats: "stats" }[view];
+  const cur = { home: "home", unit: "home", grammar: "home", vocab: "home", quiz: q && q.mode === "review" ? "review" : "home", review: "review", talk: "talk", dialog: "talk", ai: "talk", stats: "stats" }[view];
   const nb = document.querySelector(`#nav [data-arg="${cur}"]`); if (nb) nb.setAttribute("aria-current", "page");
   try { document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue("--c").trim(); } catch (e) {}
 }
 function go(v, a) {
   view = v; arg = a; fbHide();
-  document.body.classList.toggle("focus", v === "quiz" || v === "dialog");
+  document.body.classList.toggle("focus", v === "quiz" || v === "dialog" || v === "ai"); if (micRun) micRun.stop();
   V.innerHTML = (R[v] || R.home)(a); header();
   window.scrollTo(0, 0);
   const f = V.querySelector("[autofocus]"); if (f && matchMedia("(pointer:fine)").matches) f.focus();
@@ -364,6 +375,7 @@ function startUnitQuiz(id) {
   items.push({ k: "match", ins: "Associez les paires", pairs: shuffle(u.v).slice(0, 4) });
   shuffle(u.c).slice(0, 4).forEach(c => items.push(clozeItem(c)));
   shuffle(u.s.map((_, i) => i)).slice(0, 4).forEach((i, k) => items.push(sentItem(u, i, k % 2 ? "type" : "order")));
+  if (micOK()) { const [t] = pick(u.s), alts = t.split("|"); items.push({ k: "speak", ins: "Lisez la phrase à voix haute", q: alts[0], ans: alts, say: alts[0] }); }
   q = { mode: "unit", id, items, n: items.length, i: 0, good: 0, bad: 0 };
   go("quiz");
 }
@@ -400,11 +412,13 @@ R.quiz = () => {
     <div class="bank">${it.toks.map((t, n) => `<button class="tok" data-act="tok" data-arg="${n}">${esc(t)}</button>`).join("")}</div>
     <div style="margin-top:22px"><button class="btn full" data-act="check" id="chk" disabled>Vérifier</button></div>`;
   } else if (it.k === "type") {
-    const acc = S.lang === "es" ? ["á", "é", "í", "ó", "ú", "ñ", "ü", "¿", "¡"] : [];
     body = `<div class="prompt">${esc(it.q)}</div>
-    <form id="tf" autocomplete="off"><input class="inp" id="ti" lang="${S.lang}" autocapitalize="sentences" autocorrect="off" spellcheck="false" placeholder="Votre réponse en ${esc(L().name.toLowerCase())}" enterkeyhint="done" autofocus>
-    ${acc.length ? `<div class="accents">${acc.map(a => `<button type="button" data-act="acc" data-arg="${a}">${a}</button>`).join("")}</div>` : ""}
+    <form id="tf" autocomplete="off"><div class="row" style="flex-wrap:nowrap"><input class="inp" id="ti" lang="${S.lang}" autocapitalize="sentences" autocorrect="off" spellcheck="false" placeholder="Votre réponse en ${esc(L().name.toLowerCase())}" enterkeyhint="done" autofocus>${micBtn("ti")}</div>
+    ${accentRow("ti")}
     <div style="margin-top:18px" class="row"><button class="btn ghost" type="button" data-act="idk">Je ne sais pas</button><button class="btn" style="flex:1" type="submit">Vérifier</button></div></form>`;
+  } else if (it.k === "speak") {
+    body = `<div class="prompt">${esc(it.q)}${sayBtn(it.q)}</div>${micBtn("sp", true)}<p class="mute" style="text-align:center">Touchez le micro, lisez la phrase, puis touchez à nouveau.</p>
+    <input class="inp" id="sp" readonly placeholder="Ce que j'entends…" style="text-align:center"><div style="margin-top:16px;text-align:center"><button class="btn ghost" data-act="skipsp">Je ne peux pas parler maintenant</button></div>`;
   } else if (it.k === "match") {
     q.m = { l: null, done: 0, miss: 0, right: shuffle(it.pairs.map(p => p[1])) };
     body = `<div class="match"><div class="col">${it.pairs.map((p, n) => `<button class="opt" data-act="ml" data-arg="${n}">${esc(p[0])}</button>`).join("")}</div>
@@ -462,7 +476,7 @@ R.review = () => {
 };
 R.talk = () => {
   const units = L().units;
-  return `<h1>Converser</h1><p class="mute">Des situations réelles pour s'entraîner à répondre. En mode expression libre, vous écrivez vos réponses vous-même : c'est le meilleur entraînement pour parler couramment.</p>
+  return `<h1>Converser</h1>${aiCard()}<h2>Dialogues guidés</h2><p class="mute">Des situations réelles pour s'entraîner à répondre. En mode expression libre, vous écrivez vos réponses vous-même : c'est le meilleur entraînement pour parler couramment.</p>
   <div class="card"><label class="toggle"><span><b>Expression libre</b><br><span class="mute">Écrire ses réponses au lieu de choisir</span></span><input type="checkbox" data-set="type" ${S.set.type ? "checked" : ""}></label>
   <label class="toggle"><span><b>Afficher les traductions</b></span><input type="checkbox" data-set="tr" ${S.set.tr ? "checked" : ""}></label></div>
   <div class="steps">${units.map((u, i) => `<button class="step${(P().u[u.id] || {}).d ? " ok" : ""}" data-act="dlg" data-arg="${u.id}"><span class="ic">${(P().u[u.id] || {}).d ? ICON.ok : ICON.d}</span><div><b>${esc(u.d.t)}</b><span>Unité ${i + 1} · ${esc(u.t)}</span></div></button>`).join("")}</div>`;
@@ -484,7 +498,7 @@ R.stats = () => {
   </div>
   ${TTS ? "" : `<p class="mute">La synthèse vocale n'est pas disponible dans ce navigateur : les boutons d'écoute sont masqués.</p>`}
   <h2>Sauvegarde</h2>
-  <p class="mute">Votre progression reste sur cet appareil. Pour la transférer (iPhone ↔ PC), copiez le code ci-dessous et collez-le sur l'autre appareil.</p>
+  <p class="mute">${DB ? (sync === "err" ? "La synchronisation avec votre compte Claude a échoué pour l'instant ; elle reprendra à la prochaine ouverture." : "Dans Claude, votre progression est synchronisée automatiquement entre vos appareils.") + " Pour passer à la version installée (GitHub) ou en revenir, utilisez le code ci-dessous." : "Votre progression est enregistrée sur cet appareil. Pour la transférer vers un autre appareil, copiez le code ci-dessous et collez-le de l'autre côté."}</p>
   <div class="dl"><textarea class="inp" id="bk" spellcheck="false" placeholder="Collez ici un code de sauvegarde pour l'importer"></textarea>
   <div class="row"><button class="btn ghost" data-act="export">Copier mon code</button><button class="btn ghost" data-act="import">Importer le code collé</button><button class="btn ghost" data-act="reset" id="rst">Tout remettre à zéro</button></div><p id="bkm" class="mute" aria-live="polite"></p></div>`;
 };
@@ -523,8 +537,8 @@ function dlgStep() {
   } else {
     const opts = lines[D.i][1];
     if (S.set.type) {
-      ctl.innerHTML = `<form id="df" autocomplete="off"><input class="inp" id="di" lang="${S.lang}" autocapitalize="sentences" autocorrect="off" spellcheck="false" placeholder="Votre réponse…" enterkeyhint="send">
-      ${S.lang === "es" ? `<div class="accents">${["á", "é", "í", "ó", "ú", "ñ", "¿", "¡"].map(a => `<button type="button" data-act="acc" data-arg="${a}" data-t="di">${a}</button>`).join("")}</div>` : ""}
+      ctl.innerHTML = `<form id="df" autocomplete="off"><div class="row" style="flex-wrap:nowrap"><input class="inp" id="di" lang="${S.lang}" autocapitalize="sentences" autocorrect="off" spellcheck="false" placeholder="Votre réponse…" enterkeyhint="send">${micBtn("di")}</div>
+      ${accentRow("di")}
       <div class="row" style="margin-top:12px"><button class="btn ghost" type="button" data-act="dhint">Aide</button><button class="btn" style="flex:1" type="submit">Envoyer</button></div></form>`;
       const di = $("#di"); if (di && matchMedia("(pointer:fine)").matches) di.focus();
     } else {
@@ -538,6 +552,151 @@ function dlgSay(text) {
   D.i++; $("#dctl").innerHTML = ""; setTimeout(dlgStep, 450);
 }
 function dlgErr(msg) { $("#chat").insertAdjacentHTML("beforeend", `<div class="bub err"><div>${msg}</div></div>`); }
+
+/* ---------- micro (dictée) ---------- */
+let DICT = null, micRun = null, micH = null;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const micOK = () => !!(DICT || SR);
+if (!SR) document.documentElement.classList.add("nomic");
+const micBtn = (t, big) => `<button type="button" class="${big ? "listen" : "say"} mic" data-act="mic" data-t="${t}" aria-label="Parler">${ICON.mic}</button>`;
+function micStart(target, btn, onDone) {
+  if (micRun) { micRun.stop(); return; }
+  const base = target.value.trim() ? target.value.trim() + " " : "";
+  let finals = "";
+  const set = t => { target.value = (base + finals + t).trim(); };
+  let ended = false;
+  const end = () => { if (ended) return; ended = true; micRun = null; micH = null; btn.classList.remove("rec"); if (onDone) onDone(target.value); };
+  btn.classList.add("rec");
+  if (DICT) {
+    micH = { p: t => set(t), f: t => { finals += t + " "; set(""); }, s: st => { if (st === "idle") end(); } };
+    micRun = { stop: () => DICT.stop().catch(() => end()) };
+    DICT.start().catch(() => end());
+    return;
+  }
+  try {
+    const r = new SR(); r.lang = L().voice[0]; r.interimResults = true; r.continuous = false;
+    r.onresult = e => { let f = "", i = ""; for (const x of e.results) { if (x.isFinal) f += x[0].transcript; else i += x[0].transcript; } finals = f ? f + " " : ""; set(i); };
+    r.onerror = () => end(); r.onend = () => end();
+    micRun = { stop: () => { try { r.stop(); } catch (e) { end(); } } };
+    r.start();
+  } catch (e) { end(); }
+}
+function speakCheck(v) {
+  if (q.done || !v.trim()) return;
+  const best = Math.max(...q.cur.ans.map(a => similar(v, a)));
+  answer(best >= 0.75, q.cur.ans[0], `Compris : « ${v} »`);
+}
+
+/* ---------- partenaire IA ---------- */
+let SAMPLE = null, aiAvail = window.claude && claude.use ? "wait" : "no", AI = null;
+const LV = { deb: ["Débutant", "débutant (A1-A2) : phrases très courtes et simples, vocabulaire courant, présent surtout"], int: ["Intermédiaire", "intermédiaire (B1) : phrases naturelles, temps variés"], av: ["Avancé", "avancé (B2-C1) : langue naturelle, idiomatique et nuancée"] };
+const TOPICS = [["Sujet libre", "conversation libre, propose un sujet intéressant"], ["Faire connaissance", "deux personnes font connaissance à une soirée"], ["Au restaurant", "tu es serveur/serveuse, l'apprenant est client"], ["Préparer un voyage", "tu es agent de voyage et aides à organiser un séjour"], ["Entretien d'embauche", "tu es recruteur, l'apprenant passe un entretien"], ["Loisirs et week-end", "deux amis parlent de leurs loisirs et de leur week-end"], ["Chez le médecin", "tu es médecin, l'apprenant décrit ses symptômes"], ["Débat d'idées", "un débat amical sur un sujet de société, tu donnes ton avis et demandes le sien"]];
+function aiPrompt() {
+  const lang = L().name.toLowerCase();
+  return `Tu es un partenaire de conversation chaleureux qui aide un francophone à parler couramment ${lang}.
+Niveau de l'apprenant : ${LV[AI.lv][1]}.
+Situation : ${TOPICS[AI.t][1]}.
+Règles :
+- Dans "reply", parle UNIQUEMENT en ${lang}, adapte-toi au niveau, 1 à 3 phrases, et relance souvent avec une question.
+- Pour chaque message de l'apprenant, s'il contient des erreurs (grammaire, vocabulaire, tournure peu naturelle), mets la phrase corrigée dans "corrected" et une explication très courte en français dans "explanation". S'il écrit en français ou mélange les langues, donne la version en ${lang} dans "corrected". Sans erreur, "correction" vaut null.
+- Réponds UNIQUEMENT par un objet JSON valide, sans texte autour, de la forme :
+{"reply": "...", "reply_fr": "traduction française de reply", "correction": null}
+ou {"reply": "...", "reply_fr": "...", "correction": {"corrected": "...", "explanation": "..."}}`;
+}
+function parseAI(t) {
+  try { const m = t.match(/\{[\s\S]*\}/); const o = JSON.parse(m[0]); if (typeof o.reply === "string") return o; } catch (e) {}
+  return { reply: t.trim(), reply_fr: "", correction: null };
+}
+function aiBub(kind, text, tr, noSay) {
+  const box = $("#aichat"); if (!box) return document.createElement("div");
+  const d = document.createElement("div"); d.className = "bub " + kind;
+  if (kind === "n" && !noSay) { d.insertAdjacentHTML("beforeend", `<button class="say" data-act="speak" aria-label="Écouter">${ICON.say}</button>`); d.firstChild.dataset.t = text; }
+  const c = document.createElement("div"); c.textContent = text;
+  if (tr) { const s = document.createElement("small"); s.className = "tr"; s.textContent = tr; c.appendChild(s); }
+  d.appendChild(c); box.appendChild(d);
+  setTimeout(() => d.scrollIntoView({ block: "end", behavior: "smooth" }), 30);
+  return d;
+}
+function aiFix(cor) {
+  const box = $("#aichat"); const d = document.createElement("div"); d.className = "bub fix";
+  const c = document.createElement("div");
+  const b = document.createElement("b"); b.textContent = cor.corrected;
+  c.append("Plus naturel : ", b);
+  if (cor.explanation) { const s = document.createElement("small"); s.textContent = cor.explanation; c.appendChild(s); }
+  d.insertAdjacentHTML("afterbegin", `<button class="say" data-act="speak" aria-label="Écouter">${ICON.say}</button>`); d.firstChild.dataset.t = cor.corrected;
+  d.appendChild(c); box.appendChild(d);
+}
+async function aiSend(text) {
+  if (!SAMPLE || !AI || AI.busy) return;
+  if (text) { AI.msgs.push({ role: "user", content: "Message de l'apprenant : " + text }); AI.lastMe = aiBub("m", text); }
+  else AI.msgs = [{ role: "user", content: aiPrompt() + "\n\nCommence la conversation (correction : null)." }];
+  AI.busy = true; const send = $("#aisend"); if (send) send.disabled = true;
+  const typing = aiBub("n", "…", "", true); typing.classList.add("typing");
+  try {
+    const input = AI.msgs.length > 21 ? [AI.msgs[0], ...AI.msgs.slice(-20)] : AI.msgs;
+    const r = await SAMPLE(input, { cache: false });
+    AI.msgs.push({ role: "assistant", content: r.text });
+    const o = parseAI(r.text); typing.remove();
+    if (text) { if (o.correction && o.correction.corrected) aiFix(o.correction); else if (AI.lastMe) AI.lastMe.classList.add("good"); addXP(5); }
+    aiBub("n", o.reply, o.reply_fr);
+    if (S.set.auto) speak(o.reply);
+  } catch (e) {
+    typing.remove(); if (text) AI.msgs.pop();
+    const n = document.createElement("p"); n.className = "mute"; n.style.textAlign = "center";
+    n.textContent = e && e.code === "rate_limited" ? "Beaucoup de messages d'un coup : attendez un instant puis renvoyez." : e && e.code === "not_granted" ? "L'accès à Claude n'a pas été autorisé pour cette page." : "Impossible de joindre Claude pour le moment. Vérifiez la connexion puis renvoyez votre message.";
+    $("#aichat").appendChild(n);
+    if (text) { const i = $("#ai"); if (i && !i.value) i.value = text; }
+  }
+  AI.busy = false; if (send) send.disabled = false;
+}
+R.ai = () => `<div class="qtop"><button class="x" data-act="tab" data-arg="talk" aria-label="Quitter">${ICON.x}</button><div><b>${esc(TOPICS[AI.t][0])}</b><br><span class="mute" style="font-size:14px">${esc(L().name)} · ${LV[AI.lv][0]}</span></div></div>
+  <div class="chat${S.set.tr ? "" : " hidetr"}" id="aichat"></div>
+  <form id="af" autocomplete="off" class="aif"><div class="row" style="flex-wrap:nowrap"><input class="inp" id="ai" lang="${S.lang}" autocapitalize="sentences" spellcheck="false" placeholder="Votre message en ${esc(L().name.toLowerCase())}" enterkeyhint="send">${micBtn("ai")}</div>
+  ${accentRow("ai")}<button class="btn full" id="aisend" type="submit" style="margin-top:10px">Envoyer</button></form>`;
+const accentRow = t => { const a = { es: ["á", "é", "í", "ó", "ú", "ñ", "¿", "¡"], it: ["à", "è", "é", "ì", "ò", "ù"] }[S.lang]; return a ? `<div class="accents">${a.map(x => `<button type="button" data-act="acc" data-arg="${x}" data-t="${t}">${x}</button>`).join("")}</div>` : ""; };
+function aiCard() {
+  if (aiAvail === "no") return `<div class="panel"><h3>Partenaire de conversation IA</h3><p class="mute" style="margin:0">Disponible quand l'app est ouverte dans Claude et connectée à internet. Ici, entraînez-vous avec les dialogues ci-dessous : ils marchent hors ligne.</p></div>`;
+  return `<section class="hero" style="grid-template-columns:1fr"><div>
+   <h2>Discuter librement avec l'IA</h2>
+   <p>Une vraie conversation en ${esc(L().name.toLowerCase())}, avec la correction de chaque phrase. Vous pouvez écrire ou parler.</p>
+   <div class="row" style="margin:12px 0 16px"><select id="aitopic" class="sel" aria-label="Situation">${TOPICS.map((t, i) => `<option value="${i}">${esc(t[0])}</option>`).join("")}</select>
+   <select id="ailv" class="sel" aria-label="Niveau">${Object.entries(LV).map(([k, v]) => `<option value="${k}"${k === (S.set.lv || "deb") ? " selected" : ""}>${v[0]}</option>`).join("")}</select></div>
+   <button class="btn w" data-act="aistart" ${aiAvail === "wait" ? "disabled" : ""}>${aiAvail === "wait" ? "Connexion…" : "Commencer la discussion"}</button>
+  </div></section>`;
+}
+
+/* ---------- synchronisation (compte Claude) ---------- */
+let DB = null, UID = null, sync = "";
+const dref = () => DB.doc("data/users/" + UID + "/progress");
+let pushT = null;
+function schedulePush() { if (!DB) return; clearTimeout(pushT); pushT = setTimeout(push, 2500); }
+async function push() { try { await dref().set({ json: JSON.stringify(S), ts: S.ts || 0 }); sync = "ok"; } catch (e) { sync = "err"; } }
+async function pull() {
+  try {
+    const snap = await dref().get();
+    if (snap.exists) {
+      const r = snap.data(), o = JSON.parse(r.json);
+      if ((o.ts || 0) > (S.ts || 0)) {
+        S = Object.assign(blank(), o); S.set = Object.assign(blank().set, S.set);
+        try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {}
+        if (["home", "unit", "review", "talk", "stats"].includes(view)) go(view, arg); else header();
+      } else if ((o.ts || 0) < (S.ts || 0)) push();
+    } else if (S.ts && !(snap.metadata && snap.metadata.fromCache)) push();
+    sync = "ok";
+  } catch (e) { sync = "err"; }
+}
+async function initCloud() {
+  if (!window.claude || !claude.use) return;
+  claude.use("sample").then(s => { SAMPLE = s; aiAvail = s ? "yes" : "no"; if (view === "talk") go("talk"); }).catch(() => { aiAvail = "no"; });
+  claude.use("dictation").then(d => { if (!d) return; DICT = d; d.onPartial(x => micH && micH.p(x.text)); d.onFinal(x => micH && micH.f(x.text)); d.onState(x => micH && micH.s(x.state)); document.documentElement.classList.remove("nomic"); }).catch(() => {});
+  try {
+    const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+    if (!db || !user) return;
+    UID = await user.id(); if (!UID) return; DB = db;
+    await pull(); if (view === "stats") go("stats");
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pull(); });
+  } catch (e) {}
+}
 
 /* ---------- events ---------- */
 const A = {
@@ -565,6 +724,9 @@ const A = {
     else { q.m.miss++; b.classList.add("shake", "wrong"); setTimeout(() => b.classList.remove("shake", "wrong"), 400); }
   },
   next: () => next(), redo: () => startUnitQuiz(q.id),
+  mic: (t, b) => { const el = document.getElementById(t); if (el) micStart(el, b, t === "sp" ? speakCheck : null); },
+  skipsp: () => { if (q.done) return; q.n = Math.max(1, q.n - 1); q.items.splice(q.i, 1); q.i--; next(); },
+  aistart: () => { if (!SAMPLE) return; AI = { t: +$("#aitopic").value, lv: $("#ailv").value, msgs: [] }; S.set.lv = AI.lv; save(); go("ai"); aiSend(null); },
   quit: () => go(q.mode === "review" ? "review" : "unit", q.mode === "review" ? null : q.id),
   rev: () => startReview(false), practice: () => startReview(true),
   dlg: id => { go("dialog", id); dlgStep(); },
@@ -585,6 +747,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-act]
 document.addEventListener("submit", e => {
   e.preventDefault();
   if (e.target.id === "tf") { if (q.done) return next(); const v = $("#ti").value; if (!v.trim()) return; const r = check(v, q.cur.ans); answer(r.ok, r.best || q.cur.ans[0], r.note); }
+  if (e.target.id === "af") { const i = $("#ai"), v = i.value.trim(); if (!v || (AI && AI.busy)) return; if (micRun) micRun.stop(); i.value = ""; aiSend(v); return; }
   if (e.target.id === "df") {
     const v = $("#di").value.trim(); if (!v) return;
     const opts = findUnit(D.id).d.l[D.i][1], good = opts.find(o => o[1]);
@@ -617,6 +780,7 @@ addEventListener("online", net); addEventListener("offline", net); net();
 try { if ("serviceWorker" in navigator && window.top === window.self && /^(https:|http:\/\/localhost|http:\/\/127)/.test(location.href)) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
 
 go("home");
+setTimeout(initCloud, 0);
 }
 </script>
 </body>
