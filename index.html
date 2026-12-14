@@ -376,6 +376,7 @@ button,.btn,.opt,.tok,.mode,.li,.tile,.pnode .info,.say,.x,.back,.choice button,
 <script src="content-adv.js"></script>
 <script src="content-more-en.js"></script>
 <script src="content-more-es.js"></script>
+<script src="content-c1.js"></script>
 <script src="content-stories.js"></script>
 <script src="conj.js"></script>
 <script src="content-themes.js"></script>
@@ -384,9 +385,18 @@ button,.btn,.opt,.tok,.mode,.li,.tile,.pnode .info,.say,.x,.back,.choice button,
 <script src="content-tracks.js"></script>
 <script src="content-tracks2.js"></script>
 <script src="content-write.js"></script>
+<script src="plus-en1.js"></script>
+<script src="plus-es1.js"></script>
+<script src="plus-tr.js"></script>
 <script>
 {
 const C = window.COURSES;
+{ const PL = window.PLUS || {}, all = [];
+  for (const k in C) all.push(...C[k].units);
+  for (const k in (window.TRACKS || {})) for (const t of window.TRACKS[k]) all.push(...(t.units || []));
+  for (const u of all) { const X = PL[u.id]; if (!X || u._plus) continue; u._plus = 1;
+    if (X.v) u.v.push(...X.v); if (X.s) u.s.push(...X.s); if (X.c) u.c.push(...X.c);
+    if (X.g && u.g) u.g.p.push(X.g); if (X.d && u.d) u.d.l.push(...X.d); } }
 { const LVR = { "A1-A2": 0, B1: 1, B2: 2, "C1-C2": 3 }; for (const k in C) C[k].units.sort((a, b) => LVR[a.lv || "A1-A2"] - LVR[b.lv || "A1-A2"]); }
 if (window.STORIES) for (const k in window.STORIES) window.STORIES[k].sort((a, b) => a.lv < b.lv ? -1 : a.lv > b.lv ? 1 : 0);
 const K = "polyglotte.v1";
@@ -432,7 +442,7 @@ const I = {
   globe: sv('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
   target: sv('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>')
 };
-const UICON = { en1:"hello",en2:"family",en3:"sun",en4:"bolt",en5:"cup",en6:"map",en7:"past",en8:"plane",en9:"star",en10:"bulb",en11:"book",en12:"debate",
+const UICON = { en33:"debate",en34:"bulb",en35:"book",en36:"star",es33:"debate",es34:"bulb",es35:"book",es36:"star",en1:"hello",en2:"family",en3:"sun",en4:"bolt",en5:"cup",en6:"map",en7:"past",en8:"plane",en9:"star",en10:"bulb",en11:"book",en12:"debate",
   en13:"bolt",en14:"chat",en15:"past",en16:"shuffle",en17:"star",en18:"heart",en19:"target",en20:"debate",
   es1:"hello",es2:"family",es3:"sun",es4:"eq",es5:"cup",es6:"map",es7:"past",es8:"plane",es9:"star",es10:"book",es11:"heart",es12:"dice",
   en21:"sun",en22:"cup",en23:"heart",en24:"map",en25:"plane",en26:"eq",en27:"check",en28:"family",en29:"cup",en30:"past",en31:"shuffle",en32:"book",
@@ -804,10 +814,10 @@ const allVocab = () => L().units.flatMap(u => u.v);
 function startQuiz(o) { q = Object.assign({ i: 0, good: 0, bad: 0, xp: 0, t0: Date.now() }, o, { n: o.items.length }); go("quiz"); }
 function startUnitQuiz(id) {
   const u = findUnit(id), items = [];
-  shuffle(u.v.map((_, i) => i)).slice(0, 4).forEach((i, k) => items.push(vocabItem(u, i, [0, 1, 2, 1][k], u.v, `${u.id}:v${i}`)));
-  items.push({ k: "match", ins: "Associez les paires", pairs: shuffle(u.v).slice(0, 4) });
-  shuffle(u.c).slice(0, 4).forEach(c => items.push(clozeItem(c)));
-  shuffle(u.s.map((_, i) => i)).slice(0, 4).forEach((i, k) => items.push(sentItem(u, i, ["order", "type", "order", "dict"][k], `${u.id}:s${i}`)));
+  shuffle(u.v.map((_, i) => i)).slice(0, 6).forEach((i, k) => items.push(vocabItem(u, i, [0, 1, 2, 1, 3, 0][k], u.v, `${u.id}:v${i}`)));
+  items.push({ k: "match", ins: "Associez les paires", pairs: shuffle(u.v).slice(0, 5) });
+  shuffle(u.c).slice(0, 5).forEach(c => items.push(clozeItem(c)));
+  shuffle(u.s.map((_, i) => i)).slice(0, 5).forEach((i, k) => items.push(sentItem(u, i, ["order", "type", "dict", "order", "type"][k], `${u.id}:s${i}`)));
   if (micOK()) { const alts = pick(u.s)[0].split("|"); items.push({ k: "speak", ins: "Lisez la phrase à voix haute", q: alts[0], ans: alts, say: alts[0] }); }
   startQuiz({ mode: "unit", id, items });
 }
