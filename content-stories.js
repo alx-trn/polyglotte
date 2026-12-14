@@ -103,3 +103,97 @@ es: [
   q:[["Qu'est-ce que la sobremesa ?","Le temps passé à table après le repas","Un dessert","Une sieste"],["Combien de temps dure-t-elle parfois ?","Plus longtemps que le repas","Cinq minutes","Toute la nuit, toujours"],["Quel conseil donne le texte ?","Ne pas être pressé de partir","Arriver en avance","Apporter un dessert"]]}
 ]
 };
+
+/* 5 histoires de plus par langue. */
+window.STORIES.en.push(
+ {id:"sen6", lv:"A1", t:"My morning", fr:"Mon matin", l:[
+  ["I get up at seven o'clock every day.","Je me lève à sept heures tous les jours."],
+  ["First, I have a shower and I get dressed.","D'abord, je prends une douche et je m'habille."],
+  ["Then I have breakfast: toast and a cup of coffee.","Ensuite je prends le petit-déjeuner : des toasts et une tasse de café."],
+  ["My cat sits on the table and watches me.","Mon chat s'assoit sur la table et me regarde."],
+  ["At eight, I take the bus to work.","À huit heures, je prends le bus pour aller au travail."],
+  ["The bus is often late, so I read a book.","Le bus est souvent en retard, alors je lis un livre."],
+  ["I like my mornings. They are quiet and calm.","J'aime mes matinées. Elles sont tranquilles et calmes."]],
+  q:[["À quelle heure se lève-t-il ?","À sept heures","À huit heures","À six heures"],["Que fait le chat ?","Il le regarde depuis la table","Il dort","Il mange"],["Que fait-il quand le bus est en retard ?","Il lit un livre","Il marche","Il appelle un taxi"]]},
+ {id:"sen7", lv:"A2", t:"A birthday surprise", fr:"Une surprise d'anniversaire", l:[
+  ["Last Saturday was my sister's thirtieth birthday.","Samedi dernier, c'était le trentième anniversaire de ma sœur."],
+  ["We organised a surprise party at her favourite restaurant.","Nous avons organisé une fête surprise dans son restaurant préféré."],
+  ["Her husband told her they were going to have a quiet dinner.","Son mari lui a dit qu'ils allaient dîner tranquillement."],
+  ["When she opened the door, everybody shouted \"Surprise!\"","Quand elle a ouvert la porte, tout le monde a crié « Surprise ! »"],
+  ["She was so shocked that she started to cry.","Elle était tellement surprise qu'elle s'est mise à pleurer."],
+  ["Then she laughed and hugged everyone.","Puis elle a ri et a serré tout le monde dans ses bras."],
+  ["We danced until two in the morning.","Nous avons dansé jusqu'à deux heures du matin."]],
+  q:[["Quel âge a sa sœur ?","Trente ans","Vingt ans","Quarante ans"],["Où était la fête ?","Dans son restaurant préféré","Chez elle","Dans un parc"],["Comment a-t-elle réagi d'abord ?","Elle a pleuré","Elle est partie","Elle a crié"]]},
+ {id:"sen8", lv:"B1", t:"Learning to surf", fr:"Apprendre le surf", l:[
+  ["I had always wanted to learn to surf, so last summer I finally booked a course in Cornwall.","J'avais toujours voulu apprendre le surf, alors l'été dernier j'ai enfin réservé un stage en Cornouailles."],
+  ["The first day was a disaster: I couldn't even stand up on the board.","Le premier jour a été une catastrophe : je n'arrivais même pas à me lever sur la planche."],
+  ["The water was freezing and I swallowed a lot of it.","L'eau était glaciale et j'en ai avalé beaucoup."],
+  ["Our instructor kept telling us to be patient.","Notre moniteur n'arrêtait pas de nous dire d'être patients."],
+  ["On the fourth day, I caught my first real wave.","Le quatrième jour, j'ai pris ma première vraie vague."],
+  ["It only lasted five seconds, but I'll never forget that feeling.","Ça n'a duré que cinq secondes, mais je n'oublierai jamais cette sensation."],
+  ["I'm going back next year to improve.","J'y retourne l'année prochaine pour progresser."]],
+  q:[["Où a-t-il pris son stage ?","En Cornouailles","En Écosse","En Espagne"],["Que conseillait le moniteur ?","D'être patients","De nager plus vite","D'acheter une planche"],["Quand a-t-il pris sa première vague ?","Le quatrième jour","Le premier jour","Le dernier jour"]]},
+ {id:"sen9", lv:"B2", t:"The wrong train", fr:"Le mauvais train", l:[
+  ["I was so absorbed in my book that I didn't notice the train had split in two.","J'étais tellement plongé dans mon livre que je n'ai pas remarqué que le train s'était séparé en deux."],
+  ["By the time I looked up, the countryside looked completely unfamiliar.","Quand j'ai levé les yeux, la campagne ne me disait plus rien du tout."],
+  ["The conductor told me I should have been in the front carriages.","Le contrôleur m'a dit que j'aurais dû être dans les voitures de tête."],
+  ["Instead of arriving in Edinburgh, I was heading to a tiny village in the Highlands.","Au lieu d'arriver à Édimbourg, je me dirigeais vers un petit village des Highlands."],
+  ["There wouldn't be another train until the following morning.","Il n'y aurait pas d'autre train avant le lendemain matin."],
+  ["A kind couple who ran the local pub offered me a room for the night.","Un couple adorable qui tenait le pub du coin m'a proposé une chambre pour la nuit."],
+  ["Looking back, getting lost was the best part of the whole trip.","Avec le recul, me perdre a été le meilleur moment de tout le voyage."]],
+  q:[["Pourquoi n'a-t-il rien remarqué ?","Il était plongé dans son livre","Il dormait","Il téléphonait"],["Où aurait-il dû être ?","Dans les voitures de tête","Dans le wagon-restaurant","Sur un autre quai"],["Qui l'a aidé ?","Un couple qui tenait le pub","Le contrôleur","Un chauffeur de taxi"]]},
+ {id:"sen10", lv:"C1", t:"The myth of multitasking", fr:"Le mythe du multitâche", l:[
+  ["We like to think of ourselves as efficient multitaskers, juggling emails, calls and meetings.","Nous aimons nous voir comme des pros du multitâche, jonglant entre e-mails, appels et réunions."],
+  ["Research, however, paints a rather different picture.","La recherche, cependant, dresse un tableau assez différent."],
+  ["What we call multitasking is, in fact, rapid switching between tasks, and each switch comes at a cost.","Ce que nous appelons multitâche est en fait un passage rapide d'une tâche à l'autre, et chaque passage a un coût."],
+  ["Not only do we make more mistakes, but we also take longer to finish.","Non seulement nous faisons plus d'erreurs, mais nous mettons aussi plus de temps à finir."],
+  ["Had we focused on one thing at a time, we would arguably have saved hours each week.","Si nous nous étions concentrés sur une chose à la fois, nous aurions sans doute gagné des heures chaque semaine."],
+  ["The solution is hardly revolutionary: turn off notifications and work in focused blocks.","La solution n'a rien de révolutionnaire : couper les notifications et travailler par blocs concentrés."]],
+  q:[["Qu'est-ce que le multitâche selon le texte ?","Passer rapidement d'une tâche à l'autre","Faire deux choses à la fois parfaitement","Une compétence rare"],["Quel en est l'effet ?","Plus d'erreurs et plus de temps","Moins de stress","Plus de créativité"],["Quelle solution est proposée ?","Couper les notifications et travailler par blocs","Travailler plus tard","Prendre plus de réunions"]]}
+);
+window.STORIES.es.push(
+ {id:"ses6", lv:"A1", t:"Mi familia", fr:"Ma famille", l:[
+  ["Me llamo Diego y tengo veinte años.","Je m'appelle Diego et j'ai vingt ans."],
+  ["Vivo con mis padres y mi hermana pequeña en Bilbao.","Je vis avec mes parents et ma petite sœur à Bilbao."],
+  ["Mi padre es profesor y mi madre trabaja en un hospital.","Mon père est professeur et ma mère travaille dans un hôpital."],
+  ["Mi hermana se llama Carla. Tiene doce años y es muy divertida.","Ma sœur s'appelle Carla. Elle a douze ans et elle est très drôle."],
+  ["También tenemos un perro, Toby. Es grande y negro.","Nous avons aussi un chien, Toby. Il est grand et noir."],
+  ["Los domingos comemos todos juntos en casa de mis abuelos.","Le dimanche, nous déjeunons tous ensemble chez mes grands-parents."],
+  ["Mi abuela cocina muy bien.","Ma grand-mère cuisine très bien."]],
+  q:[["Où vit Diego ?","À Bilbao","À Madrid","À Valence"],["Quel âge a Carla ?","Douze ans","Vingt ans","Dix ans"],["Que font-ils le dimanche ?","Ils déjeunent chez les grands-parents","Ils vont au cinéma","Ils promènent Toby"]]},
+ {id:"ses7", lv:"A2", t:"El primer día", fr:"Le premier jour", l:[
+  ["El lunes empecé a trabajar en una agencia de viajes.","Lundi, j'ai commencé à travailler dans une agence de voyages."],
+  ["Me levanté muy temprano porque estaba nerviosa.","Je me suis levée très tôt parce que j'étais nerveuse."],
+  ["Llegué a la oficina a las ocho y media.","Je suis arrivée au bureau à huit heures et demie."],
+  ["Mis compañeros fueron muy amables y me enseñaron todo.","Mes collègues ont été très gentils et m'ont tout montré."],
+  ["A mediodía comimos juntos en un bar cerca de la oficina.","À midi, nous avons déjeuné ensemble dans un bar près du bureau."],
+  ["Por la tarde, atendí a mi primer cliente: una pareja que quería ir a Cuba.","L'après-midi, j'ai reçu mon premier client : un couple qui voulait aller à Cuba."],
+  ["Volví a casa cansada, pero muy contenta.","Je suis rentrée fatiguée, mais très contente."]],
+  q:[["Où travaille-t-elle ?","Dans une agence de voyages","Dans un hôpital","Dans un bar"],["Pourquoi s'est-elle levée tôt ?","Elle était nerveuse","Elle habitait loin","Son réveil a sonné trop tôt"],["Où voulait aller le couple ?","À Cuba","Au Mexique","En France"]]},
+ {id:"ses8", lv:"B1", t:"El perro perdido", fr:"Le chien perdu", l:[
+  ["Un domingo por la mañana, mientras paseaba por el parque, vi un perro solo.","Un dimanche matin, alors que je me promenais dans le parc, j'ai vu un chien seul."],
+  ["No llevaba collar y parecía muy asustado.","Il n'avait pas de collier et semblait très effrayé."],
+  ["Le di un poco de agua y esperé una hora, pero nadie vino a buscarlo.","Je lui ai donné un peu d'eau et j'ai attendu une heure, mais personne n'est venu le chercher."],
+  ["Así que me lo llevé a casa y puse un anuncio en internet.","Alors je l'ai emmené chez moi et j'ai mis une annonce sur internet."],
+  ["Dos días después, me llamó una niña llorando: era su perro.","Deux jours plus tard, une petite fille m'a appelé en pleurant : c'était son chien."],
+  ["Cuando se vieron, el perro empezó a saltar de alegría.","Quand ils se sont vus, le chien s'est mis à sauter de joie."],
+  ["Desde entonces, la niña y su familia me invitan a comer cada mes.","Depuis, la petite fille et sa famille m'invitent à déjeuner chaque mois."]],
+  q:[["Où a-t-il trouvé le chien ?","Dans le parc","Dans la rue","À la plage"],["Qu'a-t-il fait pour trouver le propriétaire ?","Il a mis une annonce sur internet","Il est allé à la police","Il a appelé un vétérinaire"],["Qui a appelé ?","Une petite fille","Un policier","Un voisin"]]},
+ {id:"ses9", lv:"B2", t:"El intercambio", fr:"L'échange linguistique", l:[
+  ["Cuando llegué a Buenos Aires, apenas entendía a nadie.","Quand je suis arrivé à Buenos Aires, je ne comprenais presque personne."],
+  ["Había estudiado español durante años, pero nadie me había preparado para el voseo ni para la velocidad de la gente.","J'avais étudié l'espagnol pendant des années, mais personne ne m'avait préparé au voseo ni à la vitesse des gens."],
+  ["Un compañero me sugirió que fuera a un intercambio de idiomas en un bar de Palermo.","Un collègue m'a suggéré d'aller à un échange linguistique dans un bar de Palermo."],
+  ["Allí conocí a Martina, que quería practicar su francés.","Là-bas, j'ai rencontré Martina, qui voulait pratiquer son français."],
+  ["Quedábamos dos veces por semana: una hora en español y otra en francés.","Nous nous retrouvions deux fois par semaine : une heure en espagnol et une autre en français."],
+  ["Al cabo de tres meses, hablaba como si hubiera nacido allí… o casi.","Au bout de trois mois, je parlais comme si j'étais né là-bas… ou presque."],
+  ["Si no hubiera ido aquel día, no habría aprendido tanto.","Si je n'y étais pas allé ce jour-là, je n'aurais pas autant appris."]],
+  q:[["Qu'est-ce qui le surprenait à Buenos Aires ?","Le voseo et la vitesse des gens","Le climat","La nourriture"],["Que voulait pratiquer Martina ?","Le français","L'anglais","L'italien"],["Combien de fois se voyaient-ils ?","Deux fois par semaine","Tous les jours","Une fois par mois"]]},
+ {id:"ses10", lv:"C1", t:"La siesta", fr:"La sieste", l:[
+  ["Pocas costumbres españolas han sido tan malinterpretadas como la siesta.","Peu de coutumes espagnoles ont été aussi mal comprises que la sieste."],
+  ["Fuera de España, se suele asociar con la pereza; sin embargo, su origen es bastante más práctico.","Hors d'Espagne, on l'associe souvent à la paresse ; pourtant, son origine est bien plus pratique."],
+  ["En un clima en el que a las tres de la tarde se superan los cuarenta grados, trabajar al sol no tiene sentido.","Dans un climat où l'on dépasse quarante degrés à trois heures de l'après-midi, travailler au soleil n'a aucun sens."],
+  ["De hecho, hoy en día la mayoría de los españoles no duerme la siesta, salvo en vacaciones.","En fait, aujourd'hui, la plupart des Espagnols ne font pas la sieste, sauf en vacances."],
+  ["Lo que sí se mantiene es un horario peculiar: se come a las dos y se cena a las diez.","Ce qui se maintient en revanche, c'est un horaire particulier : on déjeune à deux heures et on dîne à dix heures."],
+  ["Curiosamente, varios estudios sugieren que una breve cabezada mejora la memoria y la concentración.","Curieusement, plusieurs études suggèrent qu'un petit somme améliore la mémoire et la concentration."]],
+  q:[["À quoi associe-t-on souvent la sieste à l'étranger ?","À la paresse","À la santé","À la religion"],["Pourquoi la sieste est-elle née ?","À cause de la chaleur","Pour les enfants","À cause du travail de nuit"],["Les Espagnols font-ils tous la sieste aujourd'hui ?","Non, la plupart non, sauf en vacances","Oui, tous les jours","Seulement le dimanche"]]}
+);

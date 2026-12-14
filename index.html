@@ -371,10 +371,14 @@ button,.btn,.opt,.tok,.mode,.li,.tile,.pnode .info,.say,.x,.back,.choice button,
 <script src="content.js"></script>
 <script src="content-b1.js"></script>
 <script src="content-adv.js"></script>
+<script src="content-more-en.js"></script>
+<script src="content-more-es.js"></script>
 <script src="content-stories.js"></script>
 <script>
 {
 const C = window.COURSES;
+{ const LVR = { "A1-A2": 0, B1: 1, B2: 2, "C1-C2": 3 }; for (const k in C) C[k].units.sort((a, b) => LVR[a.lv || "A1-A2"] - LVR[b.lv || "A1-A2"]); }
+if (window.STORIES) for (const k in window.STORIES) window.STORIES[k].sort((a, b) => a.lv < b.lv ? -1 : a.lv > b.lv ? 1 : 0);
 const K = "polyglotte.v1";
 const IV = [0, 1, 2, 4, 8, 16, 32, 64];
 const $ = s => document.querySelector(s);
@@ -420,6 +424,8 @@ const I = {
 const UICON = { en1:"hello",en2:"family",en3:"sun",en4:"bolt",en5:"cup",en6:"map",en7:"past",en8:"plane",en9:"star",en10:"bulb",en11:"book",en12:"debate",
   en13:"bolt",en14:"chat",en15:"past",en16:"shuffle",en17:"star",en18:"heart",en19:"target",en20:"debate",
   es1:"hello",es2:"family",es3:"sun",es4:"eq",es5:"cup",es6:"map",es7:"past",es8:"plane",es9:"star",es10:"book",es11:"heart",es12:"dice",
+  en21:"sun",en22:"cup",en23:"heart",en24:"map",en25:"plane",en26:"eq",en27:"check",en28:"family",en29:"cup",en30:"past",en31:"shuffle",en32:"book",
+  es21:"sun",es22:"cup",es23:"heart",es24:"map",es25:"plane",es26:"eq",es27:"bolt",es28:"cards",es29:"globe",es30:"star",es31:"ear",es32:"book",
   es13:"bulb",es14:"chat",es15:"past",es16:"shuffle",es17:"heart",es18:"eq",es19:"debate",es20:"star" };
 const uic = id => I[UICON[id]] || I.book;
 
