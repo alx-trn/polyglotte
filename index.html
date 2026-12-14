@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Polyglotte</title>
-<meta name="claude:search" content="Polyglotte est une application pour apprendre l'anglais, l'espagnol et l'italien depuis le français, qui fonctionne hors ligne. On suit un parcours d'unités (grammaire, vocabulaire, exercices, dialogues), on révise avec la répétition espacée et des flashcards, on cherche des mots dans un lexique, on fait des dictées et on gagne des badges avec un objectif quotidien. Interface colorée bleue, rouge ou verte selon la langue, avec un parcours en étapes et une barre d'onglets en bas sur mobile, comparable à Duolingo ou Babbel.">
+<meta name="claude:search" content="Polyglotte est une application pour apprendre l'anglais et l'espagnol depuis le français, qui fonctionne hors ligne. On suit un parcours d'unités (grammaire, vocabulaire, exercices, dialogues), on révise avec la répétition espacée et des flashcards, on cherche des mots dans un lexique, on fait des dictées et on gagne des badges avec un objectif quotidien. Interface colorée bleue ou rouge selon la langue, avec un parcours en étapes et une barre d'onglets en bas sur mobile, comparable à Duolingo ou Babbel.">
 <meta name="theme-color" content="#2350d8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,7 +20,6 @@
 :root{color-scheme:light dark;--bg:light-dark(#f6f7fb,#0c0f14);--card:light-dark(#ffffff,#161a22);--ink:light-dark(#121620,#eef1f6);--mute:light-dark(#5d6474,#98a1b3);--line:light-dark(#e2e5ec,#272d39);--c:#2350d8;--c2:#173aa6;--acc:#ffc22e;--ok:#12a157;--bad:#e0412f;--soft:color-mix(in srgb,var(--c) 10%,var(--card));--safe-b:env(safe-area-inset-bottom,0px);--r:20px;--sh:0 1px 2px rgba(10,20,40,.06),0 6px 20px rgba(10,20,40,.06)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-lang=es]{--c:#d63c27;--c2:#a82a18}
-:root[data-lang=it]{--c:#0d8a5c;--c2:#08643f}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;min-height:100dvh;-webkit-tap-highlight-color:transparent}
@@ -260,6 +259,16 @@ textarea.inp{min-height:90px;font-size:14px;font-family:ui-monospace,Menlo,monos
 .memo .rules{margin:12px 0}
 .exbtn{margin-top:12px;width:100%}
 .hard{color:var(--bad);font-weight:900;font-size:13px}
+.sl{display:flex;gap:10px;align-items:flex-start;padding:10px 6px;border-bottom:1px solid var(--line);border-radius:12px;transition:background .2s}
+.sl:last-child{border-bottom:0}.sl.on{background:var(--soft)}
+.sl p{margin:4px 0 0;font-size:18px;line-height:1.55}.sl small{display:block;color:var(--mute);font-size:14.5px;margin-top:2px}
+.hidetr .sl small.tr{display:none}
+.w{cursor:pointer;border-radius:6px;padding:0 1px}.w:hover,.w:active{background:var(--soft);color:var(--c)}
+.aubox{text-align:center;display:grid;gap:8px;justify-items:center;padding:26px 18px}
+.aubox strong{font-size:clamp(20px,5vw,28px)}
+.prw{display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:center;margin:14px 0 4px;font-size:20px;font-weight:800}
+.prw .g{color:var(--ok)}.prw .b{color:var(--bad);text-decoration:underline wavy}
+#toast .add{flex:none;font-size:13px;font-weight:900;color:var(--ink);background:var(--bg);border-radius:10px;padding:7px 10px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -272,15 +281,15 @@ textarea.inp{min-height:90px;font-size:14px;font-family:ui-monospace,Menlo,monos
   <button data-act="tab" data-arg="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5zM4 19.5A2 2 0 0 0 6 21h13"/></svg>Apprendre</button>
   <button data-act="tab" data-arg="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Réviser<span class="badge" id="due" hidden></span></button>
   <button data-act="tab" data-arg="lex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/></svg>Lexique</button>
-  <button data-act="tab" data-arg="talk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Dialogues</button>
+  <button data-act="tab" data-arg="talk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Pratique</button>
   <button data-act="tab" data-arg="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progrès</button>
 </nav>
 <main id="view"><p>Chargement…</p></main>
 <div id="fb" hidden></div>
 <script src="content.js"></script>
 <script src="content-b1.js"></script>
-<script src="content-it.js"></script>
 <script src="content-adv.js"></script>
+<script src="content-stories.js"></script>
 <script>
 {
 const C = window.COURSES;
@@ -329,15 +338,16 @@ const I = {
 const UICON = { en1:"hello",en2:"family",en3:"sun",en4:"bolt",en5:"cup",en6:"map",en7:"past",en8:"plane",en9:"star",en10:"bulb",en11:"book",en12:"debate",
   en13:"bolt",en14:"chat",en15:"past",en16:"shuffle",en17:"star",en18:"heart",en19:"target",en20:"debate",
   es1:"hello",es2:"family",es3:"sun",es4:"eq",es5:"cup",es6:"map",es7:"past",es8:"plane",es9:"star",es10:"book",es11:"heart",es12:"dice",
-  es13:"bulb",es14:"chat",es15:"past",es16:"shuffle",es17:"heart",es18:"eq",es19:"debate",es20:"star",
-  it1:"hello",it2:"family",it3:"sun",it4:"cup",it5:"map",it6:"bolt",it7:"past",it8:"plane" };
+  es13:"bulb",es14:"chat",es15:"past",es16:"shuffle",es17:"heart",es18:"eq",es19:"debate",es20:"star" };
 const uic = id => I[UICON[id]] || I.book;
 
 /* ---------- state ---------- */
-const blank = () => ({ lang: "en", xp: 0, days: {}, goal: 30, badges: {}, perfect: 0, set: { rate: 0.9, auto: true, type: false, tr: true }, p: {} });
+const blank = () => ({ lang: "en", xp: 0, days: {}, goal: 30, badges: {}, perfect: 0, set: { rate: 0.9, auto: true, type: false, tr: true, au: "b", ad: 0 }, p: {} });
 let S;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(K)) || {}); } catch (e) { S = blank(); }
 S.set = Object.assign(blank().set, S.set);
+if (!C[S.lang]) S.lang = "en";
+for (const k of Object.keys(S.p)) if (!C[k]) delete S.p[k];
 let view = "home", arg = null, q = null, D = null, F = null, lexQ = "", lexAll = false;
 let DB = null, UID = null, pushT = null, DICT = null, micRun = null, micH = null;
 const save = () => { S.ts = Date.now(); try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} schedulePush(); };
@@ -345,7 +355,7 @@ const P = (k = S.lang) => (S.p[k] = S.p[k] || { u: {}, cards: {} });
 const L = () => C[S.lang];
 const UP = id => (P().u[id] = P().u[id] || { g: 0, v: 0, x: 0, d: 0 });
 const unitPct = id => { const u = P().u[id] || {}; return ((u.g ? 1 : 0) + (u.v ? 1 : 0) + (u.x >= 70 ? 1 : 0) + (u.d ? 1 : 0)) / 4; };
-const findUnit = id => { for (const k in C) { const u = C[k].units.find(x => x.id === id); if (u) return u; } };
+const findUnit = id => { if (id === "my") return { id: "my", t: "Mon carnet", v: P().my || [], s: [] }; for (const k in C) { const u = C[k].units.find(x => x.id === id); if (u) return u; } };
 const unitNo = id => L().units.findIndex(u => u.id === id) + 1;
 function addXP(n) { S.xp += n; const t = today(); S.days[t] = (S.days[t] || 0) + n; if (q && view === "quiz") q.xp = (q.xp || 0) + n; save(); header(); }
 function streak() { let t = today(), s = 0; if (!S.days[t]) t--; while (S.days[t] > 0) { s++; t--; } return s; }
@@ -376,7 +386,9 @@ const BADGES = [
   ["c1", "Niveau C1-C2", "Finir toutes les unités C1-C2 d'une langue", "globe", () => Object.keys(C).some(k => lvDone(k, "C1-C2"))],
   ["exam", "Diplômé", "Réussir un examen de fin de niveau", "trophy", () => Object.keys(C).some(k => Object.values(P(k).ex || {}).some(v => v >= 80))],
   ["chrono", "Éclair", "15 bonnes réponses au défi 60 secondes", "bolt", () => Object.keys(C).some(k => (P(k).best || 0) >= 15)],
-  ["poly", "Polyglotte", "Commencer 3 langues", "hello", () => Object.keys(C).filter(k => Object.keys(P(k).cards).length).length >= 3]
+  ["reader", "Lecteur", "Lire 3 histoires et répondre aux questions", "book", () => Object.keys(C).reduce((n, k) => n + Object.keys(P(k).st || {}).length, 0) >= 3],
+  ["voice", "Bien dit", "Prononcer une phrase à 100 %", "mic", () => S.pron100 > 0],
+  ["poly", "Bilingue", "Commencer l'anglais et l'espagnol", "hello", () => Object.keys(C).filter(k => Object.keys(P(k).cards).length).length >= 2]
 ];
 function checkBadges() {
   const fresh = [];
@@ -385,7 +397,7 @@ function checkBadges() {
   return fresh;
 }
 let toastT = null;
-function toast(html) { let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); } t.innerHTML = html; clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 3200); }
+function toast(html, ms = 3200) { let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); } t.innerHTML = html; clearTimeout(toastT); toastT = setTimeout(() => t.remove(), ms); }
 function badgeToast() { const f = checkBadges(); if (f.length) { const b = BADGES.find(x => x[0] === f[0]); toast(`${I.trophy}<span>Nouveau badge : ${esc(b[1])}</span>`); } return f; }
 
 /* ---------- speech ---------- */
@@ -463,15 +475,16 @@ function header() {
   document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.arg === S.lang));
   $("#streak").textContent = streak();
   const n = dueCards().length, b = $("#due"); b.hidden = !n; b.textContent = n;
-  const hm = q && ["unit", "place", "exam"].includes(q.mode);
-  const cur = { unit: "home", grammar: "home", vocab: "home", quiz: hm ? "home" : "review", done: hm ? "home" : "review", flash: F && F.from === "unit" ? "home" : "review", dialog: "talk", memo: "review" }[view] || view;
+  const hm = q && ["unit", "place", "exam"].includes(q.mode), tk = q && q.mode === "story";
+  const cur = { unit: "home", grammar: "home", vocab: "home", quiz: hm ? "home" : tk ? "talk" : "review", done: hm ? "home" : tk ? "talk" : "review", flash: F && F.from === "unit" ? "home" : "review", dialog: "talk", memo: "review", story: "talk", audio: "talk", pron: "talk", notebook: "review" }[view] || view;
   document.querySelectorAll("#nav button").forEach(x => x.toggleAttribute("aria-current", false));
   const nb = document.querySelector(`#nav [data-arg="${cur}"]`); if (nb) nb.setAttribute("aria-current", "page");
   try { document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.documentElement).getPropertyValue("--c").trim(); } catch (e) {}
 }
 function go(v, a) {
+  if (["story", "audio", "pron"].includes(view)) { SP.tok++; AU.on = false; AU.tok++; try { speechSynthesis.cancel(); } catch (e) {} }
   view = v; arg = a; fbHide(); if (micRun) micRun.stop();
-  document.body.classList.toggle("focus", ["quiz", "dialog", "flash"].includes(v));
+  document.body.classList.toggle("focus", ["quiz", "dialog", "flash", "pron"].includes(v));
   V.innerHTML = (R[v] || R.home)(a); header();
   if (v === "lex") lexRender();
   if (v === "memo") memoRender();
@@ -631,7 +644,7 @@ function grade(card, ok) {
   if (ok) { if (q.mode === "due" || c.d <= today()) { c.b = Math.min(c.b + 1, IV.length - 1); c.d = today() + IV[c.b]; } } else { c.b = 0; c.d = today(); }
   save();
 }
-const accentRow = t => { const a = { es: ["á", "é", "í", "ó", "ú", "ñ", "ü", "¿", "¡"], it: ["à", "è", "é", "ì", "ò", "ù"] }[S.lang]; return a ? `<div class="accents">${a.map(x => `<button type="button" data-act="acc" data-arg="${x}" data-t="${t}">${x}</button>`).join("")}</div>` : ""; };
+const accentRow = t => { const a = { es: ["á", "é", "í", "ó", "ú", "ñ", "ü", "¿", "¡"] }[S.lang]; return a ? `<div class="accents">${a.map(x => `<button type="button" data-act="acc" data-arg="${x}" data-t="${t}">${x}</button>`).join("")}</div>` : ""; };
 R.quiz = () => {
   const it = q.items[q.i]; q.cur = it; q.done = false; q.sel = [];
   const pct = q.mode === "chrono" ? Math.round((1 - (q.end - Date.now()) / 60000) * 100) : Math.round(q.i / q.items.length * 100);
@@ -694,6 +707,7 @@ function finishQuiz() {
     u.v.forEach((_, i) => { const id = `${u.id}:v${i}`; if (!P().cards[id]) P().cards[id] = q.errs && q.errs[id] ? { b: 0, d: today() + 1, e: q.errs[id] } : { b: 1, d: today() + 1 }; });
     u.s.forEach((_, i) => { const id = `${u.id}:s${i}`; if (!P().cards[id]) P().cards[id] = q.errs && q.errs[id] ? { b: 0, d: today() + 1, e: q.errs[id] } : { b: 1, d: today() + 1 }; });
   }
+  if (q.mode === "story") { const st = P().st = P().st || {}; st[q.id] = Math.max(st[q.id] || 0, score); }
   if (score === 100) S.perfect = (S.perfect || 0) + 1;
   save();
   const fresh = checkBadges();
@@ -701,10 +715,10 @@ function finishQuiz() {
   view = "done"; arg = q.id; header(); document.body.classList.remove("focus");
   V.innerHTML = `<div class="fin">${scoreRing(score / 100, score + " %")}
   <h1>${score === 100 ? "Sans faute !" : score >= 80 ? "Excellent travail !" : score >= 60 ? "Très bien !" : "Continuez, ça rentre !"}</h1>
-  <p class="mute">${q.mode === "unit" ? "Les mots et phrases de l'unité rejoignent vos révisions." : "Vos révisions sont à jour."}</p>
+  <p class="mute">${q.mode === "unit" ? "Les mots et phrases de l'unité rejoignent vos révisions." : q.mode === "story" ? "Histoire terminée. Touchez les mots inconnus pour les ajouter à vos révisions." : "Vos révisions sont à jour."}</p>
   <div class="stats"><div><b>+${q.xp}</b><span>points</span></div><div><b>${q.good}/${q.n}</b><span>du premier coup</span></div><div><b>${secs >= 60 ? Math.round(secs / 60) + " min" : secs + " s"}</b><span>durée</span></div></div>
   ${fresh.map(id => { const b = BADGES.find(x => x[0] === id); return `<div class="tip" style="margin-bottom:10px;text-align:left">${I.trophy}<p><b>Nouveau badge : ${esc(b[1])}</b> · ${esc(b[2])}</p></div>`; }).join("")}
-  <div class="row" style="justify-content:center;margin-top:18px">${q.mode === "unit" ? `<button class="btn ghost" data-act="redo">Recommencer</button><button class="btn" data-act="step" data-arg="d">Passer au dialogue</button>` : `<button class="btn" data-act="tab" data-arg="review">Terminé</button>`}</div></div>`;
+  <div class="row" style="justify-content:center;margin-top:18px">${q.mode === "unit" ? `<button class="btn ghost" data-act="redo">Recommencer</button><button class="btn" data-act="step" data-arg="d">Passer au dialogue</button>` : `<button class="btn" data-act="tab" data-arg="${q.mode === "story" ? "talk" : "review"}">Terminé</button>`}</div></div>`;
   window.scrollTo(0, 0);
   if (score >= 80 || fresh.length) confetti();
 }
@@ -795,6 +809,7 @@ R.review = () => {
    ${mode("hard", I.target, "Mots difficiles", hardCards().length ? `${hardCards().length} élément${hardCards().length > 1 ? "s" : ""} où vous vous trompez souvent` : "Aucune erreur enregistrée pour l'instant", !hardCards().length)}
    ${mode("chrono", I.bolt, "Défi 60 secondes", P().best ? `Record : ${P().best} bonnes réponses` : "Un maximum de bonnes réponses en une minute", false)}
    ${mode("tab", I.globe, "Lexique", "Chercher un mot, l'écouter", false, "lex")}
+   ${mode("tab", I.heart, "Mon carnet", (P().my || []).filter(Boolean).length ? `${(P().my || []).filter(Boolean).length} mots ajoutés par vous` : "Ajoutez vos propres mots", false, "notebook")}
    ${mode("tab", I.book, "Mémo de grammaire", "Toutes les règles, par niveau", false, "memo")}
    ${langLevels().length > 1 ? mode("place", I.star, "Test de niveau", "Savoir où commencer", false) : ""}
   </div>
@@ -813,6 +828,123 @@ function lexRender() {
   box.innerHTML = hit.length ? hit.map(r => { const has = !!P().cards[r.id]; return `<div class="lx">${sayBtn(r.t)}<div><strong>${esc(r.t)}</strong><span>${esc(r.f)} · unité ${r.u}</span></div><button class="add" data-act="addcard" data-arg="${r.id}" ${has ? "disabled" : ""}>${has ? "Appris" : "+ Réviser"}</button></div>`; }).join("") + (more ? `<button class="btn ghost full" style="margin-top:12px" data-act="lexmore">Tout afficher</button>` : "")
     : `<p class="mute" style="padding:20px 0">Aucun résultat pour « ${esc(lexQ)} ».</p>`;
 }
+/* ---------- stories, notebook, hands-free, pronunciation ---------- */
+const ST = window.STORIES || {};
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function utter(text, lang, rate) {
+  return new Promise(res => {
+    if (!TTS || !text) return res();
+    let done = false; const fin = () => { if (!done) { done = true; res(); } };
+    try {
+      const want = lang === "fr" ? ["fr-FR", "fr"] : L().voice; let v = null;
+      for (const w of want) { v = voices.find(x => x.lang.replace("_", "-").toLowerCase().startsWith(w.toLowerCase())); if (v) break; }
+      const u = new SpeechSynthesisUtterance(text.replace(/___/g, "…")); u.lang = v ? v.lang : want[0]; if (v) u.voice = v; u.rate = rate || S.set.rate;
+      u.onend = fin; u.onerror = fin; setTimeout(fin, 2000 + text.length * 160 / u.rate);
+      speechSynthesis.speak(u);
+    } catch (e) { fin(); }
+  });
+}
+const DICTS = {};
+function lookWord(w) {
+  if (!DICTS[S.lang]) { const m = {}; L().units.forEach(u => u.v.forEach(([t, f], i) => vocabAnswers(t).forEach(a => { const k = deacc(norm(a)); if (k && !m[k]) m[k] = [t, f, `${u.id}:v${i}`]; }))); DICTS[S.lang] = m; }
+  const m = Object.assign({}, DICTS[S.lang]); (P().my || []).forEach((x, i) => { if (x) { const k = deacc(norm(x[0])); if (!m[k]) m[k] = [x[0], x[1], `my:v${i}`]; } });
+  const k = deacc(norm(w));
+  for (const c of [k, k.replace(/'s$/, ""), k.replace(/es$/, ""), k.replace(/s$/, ""), k.replace(/^(the|a|an|el|la|los|las|un|una) /, "")]) if (m[c]) return m[c];
+  return null;
+}
+const nextUnit = () => L().units.find(u => unitPct(u.id) < 1) || L().units[0];
+const cardText = cid => { const [uid, r] = cid.split(":"), u = findUnit(uid), x = u && (r[0] === "v" ? u.v : u.s)[+r.slice(1)]; return x ? [x[0].split("|")[0], x[1]] : null; };
+const SP = { tok: 0 };
+R.story = id => {
+  const x = (ST[S.lang] || []).find(y => y.id === id); if (!x) return R.talk();
+  return `<button class="back" data-act="tab" data-arg="talk">${I.back}Pratique</button>
+  <span class="pill">${x.lv}</span><h1 style="margin:8px 0 2px">${esc(x.t)}</h1><p class="mute" style="margin:0 0 14px">${esc(x.fr)}</p>
+  <div class="row" style="margin-bottom:10px">${TTS ? `<button class="btn" data-act="stplay" id="stp">${I.say}Écouter l'histoire</button>` : ""}<button class="btn ghost" data-act="sttr">${S.set.tr ? "Masquer" : "Afficher"} la traduction</button></div>
+  <p class="mute" style="font-size:14px">Touchez un mot pour l'entendre, voir sa traduction et l'ajouter à vos révisions.</p>
+  <div class="card${S.set.tr ? "" : " hidetr"}" style="padding:8px 12px">${x.l.map(([t, f], n) => `<div class="sl" id="sl${n}">${sayBtn(t)}<div><p>${t.split(/(\s+)/).map(w => w.trim() ? `<span class="w" data-act="word" data-arg="${esc(w)}">${esc(w)}</span>` : w).join("")}</p><small class="tr">${esc(f)}</small></div></div>`).join("")}</div>
+  <button class="btn full" style="margin-top:16px" data-act="stq" data-arg="${id}">Répondre aux ${x.q.length} questions</button>`;
+};
+async function storyPlay() {
+  const x = (ST[S.lang] || []).find(y => y.id === arg), tok = ++SP.tok, b = $("#stp");
+  if (b) b.innerHTML = I.no + "Arrêter";
+  for (let n = 0; n < x.l.length; n++) {
+    if (tok !== SP.tok || view !== "story") return;
+    document.querySelectorAll(".sl.on").forEach(e => e.classList.remove("on"));
+    const el = $("#sl" + n); if (el) { el.classList.add("on"); el.scrollIntoView({ block: "center", behavior: RM ? "auto" : "smooth" }); }
+    await utter(x.l[n][0]); await wait(400);
+  }
+  if (tok === SP.tok) storyStop();
+}
+function storyStop() { SP.tok++; try { speechSynthesis.cancel(); } catch (e) {} document.querySelectorAll(".sl.on").forEach(e => e.classList.remove("on")); const b = $("#stp"); if (b) b.innerHTML = I.say + "Écouter l'histoire"; }
+R.notebook = pre => {
+  const my = P().my || [], n = my.filter(Boolean).length;
+  return `<button class="back" data-act="tab" data-arg="review">${I.back}Réviser</button><h1>Mon carnet</h1>
+  <p class="mute">Ajoutez les mots et expressions croisés ailleurs (séries, voyages, conversations). Ils rejoignent vos révisions, vos flashcards et le mode mains libres.</p>
+  <form id="nbf" class="card" autocomplete="off" style="display:grid;gap:10px;margin-bottom:16px">
+   <input class="inp" id="nbt" lang="${S.lang}" placeholder="En ${esc(L().name.toLowerCase())} (ex. ${S.lang === "es" ? "la sobremesa" : "to get the hang of"})" value="${esc(pre || "")}" autocapitalize="off" spellcheck="false">${accentRow("nbt")}
+   <input class="inp" id="nbf2" placeholder="Traduction en français">
+   <button class="btn" type="submit">Ajouter au carnet</button></form>
+  <div class="sec"><h2>${n} entrée${n > 1 ? "s" : ""}</h2></div>
+  ${n ? `<div class="card" style="padding:4px 14px">${my.map((x, i) => x ? `<div class="lx">${sayBtn(x[0])}<div><strong>${esc(x[0])}</strong><span>${esc(x[1])}</span></div><button class="add" data-act="nbdel" data-arg="${i}">Supprimer</button></div>` : "").reverse().join("")}</div>` : `<p class="mute">Votre carnet est vide pour l'instant.</p>`}`;
+};
+const AU = { tok: 0, on: false, i: 0, list: [] };
+function audioItems() {
+  const f = S.set.au;
+  let items = Object.keys(P().cards).filter(id => f === "b" || id.includes(":" + f)).map(cardText).filter(Boolean);
+  if (items.length < 6) { const u = nextUnit(); items = items.concat(f !== "s" ? u.v : [], f !== "v" ? u.s.map(([t, x]) => [t.split("|")[0], x]) : []); }
+  return shuffle(items);
+}
+R.audio = () => {
+  AU.list = audioItems(); AU.i = 0; AU.on = false; const [t, f] = AU.list[0] || ["", ""];
+  return `<button class="back" data-act="tab" data-arg="talk">${I.back}Pratique</button><h1>Mains libres</h1>
+  <p class="mute">Écoutez vos mots et vos phrases comme un podcast : dans les transports, en cuisinant, en marchant. Gardez l'écran allumé.</p>
+  <div class="card" style="padding:4px 18px;margin-bottom:16px">
+   <div class="toggle"><span><b>Contenu</b></span><div class="choice">${[["b", "Tout"], ["s", "Phrases"], ["v", "Mots"]].map(([k, n]) => `<button data-act="auset" data-arg="au:${k}" aria-pressed="${S.set.au === k}">${n}</button>`).join("")}</div></div>
+   <div class="toggle"><span><b>Ordre</b><br><span class="mute">${S.set.ad ? "Le français d'abord : traduisez dans votre tête avant la réponse" : "La langue d'abord, puis la traduction"}</span></span><div class="choice">${[[0, L().code + " → FR"], [1, "FR → " + L().code]].map(([k, n]) => `<button data-act="auset" data-arg="ad:${k}" aria-pressed="${S.set.ad === k}">${n}</button>`).join("")}</div></div></div>
+  <div class="card aubox"><span class="pill" id="aun">1 / ${AU.list.length}</span><strong id="aut">${esc(t)}</strong><span id="auf" class="mute">${esc(f)}</span>
+   <div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" data-act="auskip">Suivant</button><button class="btn" id="aup" data-act="auplay">${I.say}Lancer l'écoute</button></div></div>`;
+};
+function audioUI() {
+  const x = AU.list[AU.i] || ["", ""], t = $("#aut"); if (!t) return;
+  t.textContent = x[0]; $("#auf").textContent = x[1]; $("#aun").textContent = `${AU.i + 1} / ${AU.list.length}`;
+  $("#aup").innerHTML = AU.on ? I.no + "Pause" : I.say + "Lancer l'écoute";
+}
+async function audioRun() {
+  const tok = ++AU.tok; AU.on = true;
+  const alive = () => AU.on && tok === AU.tok && view === "audio";
+  while (alive()) {
+    if (AU.i >= AU.list.length) { AU.list = audioItems(); AU.i = 0; }
+    audioUI();
+    const [t, f] = AU.list[AU.i];
+    const seq = S.set.ad ? [[f, "fr"], [null, 2800], [t], [null, 900], [t, 0, 0.8]] : [[t], [null, 1200], [f, "fr"], [null, 900], [t, 0, 0.8]];
+    for (const [x, lg, r] of seq) { if (!alive()) return; if (x === null) await wait(lg); else await utter(x, lg, r ? S.set.rate * r : 0); }
+    await wait(1300); if (!alive()) return;
+    AU.i++; if (AU.i % 5 === 0) addXP(2);
+  }
+}
+let PR = null;
+function pronItems() {
+  let items = Object.keys(P().cards).filter(x => x.includes(":s")).map(cardText).filter(Boolean);
+  if (items.length < 5) items = items.concat(nextUnit().s.map(([t, f]) => [t.split("|")[0], f]));
+  return shuffle(items).slice(0, 10);
+}
+R.pron = () => { if (!PR || PR.i >= PR.list.length || arg === "new") PR = { list: pronItems(), i: 0, ok: 0, seen: {} }; return pronHTML(); };
+function pronHTML() {
+  const [t, f] = PR.list[PR.i];
+  return `<div class="qtop"><button class="x" data-act="tab" data-arg="talk" aria-label="Quitter">${I.x}</button><div class="bar"><i style="width:${Math.round(PR.i / PR.list.length * 100)}%"></i></div><span class="pill">${PR.i + 1}/${PR.list.length}</span></div>
+  <p class="ins">Écoutez, puis répétez la phrase</p><div class="prompt">${esc(t)}${sayBtn(t)}</div><p class="mute" style="text-align:center;margin-top:-6px">${esc(f)}</p>
+  ${micOK() ? `${micBtn("pr", true)}<p class="mute" style="text-align:center">Touchez le micro, dites la phrase, puis touchez à nouveau.</p><input class="inp" id="pr" readonly placeholder="Ce que j'entends…" style="text-align:center"><div id="prres" aria-live="polite"></div>` : `<div class="tip"><p>Le micro n'est pas disponible dans ce navigateur. Sur iPhone, utilisez Safari ; sur PC, Chrome ou Edge.</p></div>`}
+  <div class="row" style="margin-top:18px;justify-content:center"><button class="btn ghost" data-act="slowsay" data-t="${esc(t)}">Écouter lentement</button><button class="btn" data-act="prnext">${PR.i + 1 < PR.list.length ? "Phrase suivante" : "Terminer"}</button></div>`;
+}
+function pronDone(v) {
+  if (!v.trim()) return;
+  const t = PR.list[PR.i][0], heard = deacc(norm(v)).split(" ");
+  const ws = t.split(/\s+/).map(w => { const k = deacc(norm(w)); return [w, !k || heard.includes(k) || (k.length >= 5 && heard.some(h => lev(h, k) <= 1))]; });
+  const pct = Math.round(ws.filter(x => x[1]).length / ws.length * 100);
+  if (!PR.seen[PR.i]) { PR.seen[PR.i] = 1; if (pct >= 80) { PR.ok++; addXP(5); } if (pct === 100) { S.pron100 = (S.pron100 || 0) + 1; save(); badgeToast(); } }
+  $("#prres").innerHTML = `<div class="prw">${ws.map(([w, ok]) => `<span class="${ok ? "g" : "b"}">${esc(w)}</span>`).join("")}</div>
+  <p style="text-align:center"><b>${pct} %</b> · ${pct === 100 ? "Parfait !" : pct >= 80 ? "Très bien, presque parfait." : "Réécoutez les mots soulignés et réessayez."}</p>`;
+}
 let memoQ = "";
 R.memo = () => `<h1>Mémo de grammaire</h1><p class="mute">Toutes les règles de ${esc(L().name.toLowerCase())}, de A1 à C2. Touchez un thème pour l'ouvrir.</p>
   <div class="lexbar"><input class="inp" id="memoq" type="search" placeholder="Chercher (ex. subjonctif, passé, if…)" value="${esc(memoQ)}" autocomplete="off" spellcheck="false"></div>
@@ -830,7 +962,16 @@ function memoRender() {
 }
 R.talk = () => {
   const units = L().units;
-  return `<h1>Dialogues</h1><p class="mute">Des situations réelles pour s'entraîner à répondre. En expression libre, vous écrivez ou dites vos réponses vous-même : le meilleur entraînement pour parler couramment.</p>
+  const sts = ST[S.lang] || [], st = P().st || {};
+  return `<h1>Pratique</h1>
+  <div class="sec"><h2>Histoires</h2><span class="pill">${sts.filter(x => st[x.id] != null).length}/${sts.length}</span></div>
+  <div class="list">${sts.map(x => { const d = st[x.id] != null; return `<button class="li${d ? " ok" : ""}" data-act="story" data-arg="${x.id}"><span class="ic">${d ? I.ok : I.book}</span><div><b>${esc(x.t)}</b><span>${x.lv} · ${esc(x.fr)}${d ? ` · ${st[x.id]} %` : ""}</span></div></button>`; }).join("")}</div>
+  <div class="sec"><h2>Oral</h2></div>
+  <div class="modes">
+   <button class="mode" data-act="tab" data-arg="audio" ${TTS ? "" : "disabled"}><span class="ic">${I.ear}</span><div><b>Mains libres</b><span>Écouter ses phrases comme un podcast</span></div></button>
+   <button class="mode" data-act="tab" data-arg="pron"><span class="ic">${I.mic}</span><div><b>Prononciation</b><span>Répéter et voir les mots à retravailler</span></div></button>
+  </div>
+  <div class="sec"><h2>Dialogues</h2></div><p class="mute">Des situations réelles pour s'entraîner à répondre. En expression libre, vous écrivez ou dites vos réponses vous-même : le meilleur entraînement pour parler couramment.</p>
   <div class="card" style="padding:4px 18px;margin-bottom:18px"><label class="toggle"><span><b>Expression libre</b><br><span class="mute">Écrire ses réponses au lieu de choisir</span></span><input type="checkbox" data-set="type" ${S.set.type ? "checked" : ""}></label>
   <label class="toggle"><span><b>Afficher les traductions</b></span><input type="checkbox" data-set="tr" ${S.set.tr ? "checked" : ""}></label></div>
   <div class="list">${units.map(u => { const ok = (P().u[u.id] || {}).d; return `<button class="li${ok ? " ok" : ""}" data-act="dlg" data-arg="${u.id}"><span class="ic">${ok ? I.ok : uic(u.id)}</span><div><b>${esc(u.d.t)}</b><span>Unité ${unitNo(u.id)} · ${esc(u.t)}</span></div></button>`; }).join("")}</div>`;
@@ -946,10 +1087,35 @@ const A = {
     if (q.cur.pairs[q.m.l][1] === q.m.right[+n]) { L1.classList.add("gone"); b.classList.add("gone"); L1.classList.remove("sel"); q.m.l = null; if (++q.m.done === q.cur.pairs.length) { q.cur.say = null; answer(q.m.miss <= 1, "", q.m.miss ? `${q.m.miss} erreur(s) d'association.` : ""); } }
     else { q.m.miss++; b.classList.add("shake", "wrong"); setTimeout(() => b.classList.remove("shake", "wrong"), 400); }
   },
-  mic: (t, b) => { const el = document.getElementById(t); if (el) micStart(el, b, t === "sp" ? v => { if (q.done || !v.trim()) return; const best = Math.max(...q.cur.ans.map(a => similar(v, a))); answer(best >= 0.75, q.cur.ans[0], `Compris : « ${v} »`); } : null); },
+  mic: (_, b) => { const t = b.dataset.t, el = document.getElementById(t); if (el) micStart(el, b, t === "pr" ? pronDone : t === "sp" ? v => { if (q.done || !v.trim()) return; const best = Math.max(...q.cur.ans.map(a => similar(v, a))); answer(best >= 0.75, q.cur.ans[0], `Compris : « ${v} »`); } : null); },
   skipsp: () => { if (q.done) return; q.n = Math.max(1, q.n - 1); q.items.splice(q.i, 1); q.i--; next(); },
   next: () => next(), redo: () => startUnitQuiz(q.id),
-  quit: () => { clearInterval(chronoT); q.mode === "unit" ? go("unit", q.id) : ["place", "exam"].includes(q.mode) ? go("home") : go("review"); },
+  quit: () => { clearInterval(chronoT); q.mode === "story" ? go("story", q.id) : q.mode === "unit" ? go("unit", q.id) : ["place", "exam"].includes(q.mode) ? go("home") : go("review"); },
+  story: id => go("story", id),
+  stplay: () => { if ((($("#stp") || {}).textContent || "").includes("Arrêter")) storyStop(); else storyPlay(); },
+  sttr: () => { S.set.tr = !S.set.tr; save(); const c = V.querySelector(".card.hidetr, .card[style*='8px 12px']"); if (c) c.classList.toggle("hidetr", !S.set.tr); const b = V.querySelector('[data-act="sttr"]'); if (b) b.textContent = (S.set.tr ? "Masquer" : "Afficher") + " la traduction"; },
+  stq: id => { const x = ST[S.lang].find(y => y.id === id); storyStop(); startQuiz({ mode: "story", id, noretry: true, items: x.q.map(([qq, a, ...w]) => ({ k: "mcq", ins: "Compréhension : " + x.t, q: qq, opts: shuffle([a, ...w]), ans: a })) }); },
+  word: w => {
+    const clean = w.replace(/[¿¡.,!?;:«»"()…—–]/g, ""), r = lookWord(clean); speak(clean);
+    if (r) { const has = !!P().cards[r[2]]; toast(`<span><b>${esc(r[0])}</b> : ${esc(r[1])}</span>${has ? "" : `<button class="add" data-act="addcard" data-arg="${r[2]}">+ Réviser</button>`}`, 5000); }
+    else toast(`<span><b>${esc(clean)}</b> : pas encore dans le lexique</span><button class="add" data-act="nbnew" data-arg="${esc(clean)}">+ Carnet</button>`, 5000);
+  },
+  nbnew: w => { const t = $("#toast"); if (t) t.remove(); go("notebook", w); setTimeout(() => { const f = $("#nbf2"); if (f) f.focus(); }, 50); },
+  nbdel: i => { const my = P().my || []; my[+i] = null; delete P().cards["my:v" + i]; save(); header(); go("notebook"); },
+  auset: a => { const [k, v] = a.split(":"); S.set[k] = k === "ad" ? +v : v; save(); go("audio"); },
+  auplay: () => { if (AU.on) { AU.on = false; AU.tok++; try { speechSynthesis.cancel(); } catch (e) {} audioUI(); } else audioRun(); },
+  auskip: () => { const was = AU.on; AU.on = false; AU.tok++; try { speechSynthesis.cancel(); } catch (e) {} AU.i = (AU.i + 1) % AU.list.length; audioUI(); if (was) audioRun(); },
+  slowsay: (_, b) => speak(b.dataset.t, 0.6),
+  prnext: () => {
+    if (micRun) micRun.stop();
+    PR.i++;
+    if (PR.i < PR.list.length) { V.innerHTML = pronHTML(); window.scrollTo(0, 0); return; }
+    const n = PR.list.length; document.body.classList.remove("focus");
+    V.innerHTML = `<div class="fin">${scoreRing(PR.ok / n, PR.ok + "/" + n)}<h1>${PR.ok === n ? "Prononciation parfaite !" : PR.ok >= n * 0.7 ? "Très bonne prononciation !" : "Continuez, ça vient !"}</h1><p class="mute">Phrases prononcées à 80 % ou plus.</p>
+    <div class="row" style="justify-content:center"><button class="btn ghost" data-act="tab" data-arg="talk">Terminé</button><button class="btn" data-act="pronnew">Nouvelle série</button></div></div>`;
+    if (PR.ok >= n * 0.8) confetti();
+  },
+  pronnew: () => go("pron", "new"),
   place: () => startPlace(), exam: lv => startExam(lv), chrono: () => startChrono(), hard: () => startReview("hard"),
   rev: () => startReview("due"), practice: () => startReview("free"), dictee: () => startReview("dict"),
   flashu: id => { const u = findUnit(id); startFlash(u.v.map(([t, f]) => ({ t, f })), "Flashcards · " + u.t, "unit", false, id); },
@@ -982,6 +1148,12 @@ document.querySelector(".seg").innerHTML = Object.keys(C).map(k => `<button data
 document.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (!b || b.disabled) return; const f = A[b.dataset.act]; if (f) { e.preventDefault(); f(b.dataset.arg, b); } });
 document.addEventListener("submit", e => {
   e.preventDefault();
+  if (e.target.id === "nbf") {
+    const t = $("#nbt").value.trim(), f = $("#nbf2").value.trim();
+    if (!t || !f) { toast("Remplissez le mot et sa traduction."); return; }
+    const my = P().my = P().my || []; my.push([t, f]); P().cards["my:v" + (my.length - 1)] = { b: 0, d: today() };
+    save(); header(); go("notebook"); toast(`${I.ok}<span>Ajouté au carnet et aux révisions</span>`); return;
+  }
   if (e.target.id === "tf") { if (q.done) return next(); const v = $("#ti").value; if (!v.trim()) return; const r = check(v, q.cur.ans); answer(r.ok, r.best || q.cur.ans[0], r.note); }
   if (e.target.id === "df") {
     const v = $("#di").value.trim(); if (!v) return;
