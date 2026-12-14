@@ -210,6 +210,7 @@ body.focus #nav{display:none}body.focus main{padding-bottom:calc(160px + var(--s
 .choice button{min-width:52px;height:42px;border-radius:12px;background:var(--soft);color:var(--cl);font-weight:900;padding:0 10px}
 .choice button[aria-pressed=true]{background:var(--c);color:#fff}
 .ctabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}.ctab h3{margin:0 0 8px;font-size:16px;color:var(--cl)}.cf{display:flex;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)}.cf:last-child{border:0}.cf span{color:var(--mute);font-size:14px;width:72px;flex:none}.cf b{flex:1;font-size:17px}
+.quests{margin-top:16px}.quests h3{margin:0;font-size:17px}.qrow{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.qrow:last-of-type{border:0}.qrow .qi{width:34px;height:34px;border-radius:11px;background:var(--soft);color:var(--cl);display:grid;place-items:center;flex:none}.qrow .qi svg{width:19px;height:19px}.qrow.ok .qi{background:var(--ok);color:#fff}.qrow>div{flex:1;min-width:0}.qrow b{display:block;font-size:15px;margin-bottom:5px}.qrow .bar{height:8px}.qrow .bar i{background:var(--c)}.qrow.ok .bar i{background:var(--ok)}.qrow small{font-weight:900;color:var(--mute);font-size:13px;white-space:nowrap}.qhead{display:flex;justify-content:space-between;align-items:center;margin:14px 0 2px}.qhead:first-child{margin-top:0}.pairs{display:grid;gap:8px}.pr{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}.pr>div{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:14px;padding:8px 10px;min-width:0}.pr strong{display:block}.pr small{color:var(--mute);font-size:13px}.pr i{font-style:normal;font-weight:900;color:var(--mute)}.tipc p{margin:0 0 10px}.tipc p:last-child{margin:0}
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
 .mode{background:var(--card);box-shadow:var(--sh);border-radius:20px;padding:16px;text-align:left;display:flex;gap:14px;align-items:center;min-height:84px;border:2px solid transparent}
 .mode:hover{border-color:var(--c)}
@@ -377,6 +378,7 @@ button,.btn,.opt,.tok,.mode,.li,.tile,.pnode .info,.say,.x,.back,.choice button,
 <script src="content-stories.js"></script>
 <script src="conj.js"></script>
 <script src="content-themes.js"></script>
+<script src="content-sounds.js"></script>
 <script>
 {
 const C = window.COURSES;
@@ -451,7 +453,7 @@ const TH = window.THEMES || {}; Object.values(TH).forEach(a => a.forEach(x => { 
 const findTheme = id => { for (const k in TH) { const x = TH[k].find(y => y.id === id); if (x) return x; } };
 const findUnit = id => { if (id === "my") return { id: "my", t: "Mon carnet", v: P().my || [], s: [] }; if (id && id.startsWith("t_")) return findTheme(id); for (const k in C) { const u = C[k].units.find(x => x.id === id); if (u) return u; } };
 const unitNo = id => L().units.findIndex(u => u.id === id) + 1;
-function addXP(n) { S.xp += n; const t = today(); S.days[t] = (S.days[t] || 0) + n; if (q && view === "quiz") q.xp = (q.xp || 0) + n; save(); header(); remDone(); }
+function addXP(n) { S.xp += n; const t = today(); S.days[t] = (S.days[t] || 0) + n; if (q && view === "quiz") q.xp = (q.xp || 0) + n; save(); header(); remDone(); qev("xp", n); }
 
 /* ---------- daily reminders (push via the free Cloudflare Worker) ---------- */
 const PUSH = "https://polyglotte.alextiron.workers.dev";
@@ -594,6 +596,7 @@ const BADGES = [
   ["chrono", "Éclair", "15 bonnes réponses au défi 60 secondes", "bolt", () => Object.keys(C).some(k => (P(k).best || 0) >= 15)],
   ["reader", "Lecteur", "Lire 3 histoires et répondre aux questions", "book", () => Object.keys(C).reduce((n, k) => n + Object.keys(P(k).st || {}).length, 0) >= 3],
   ["voice", "Bien dit", "Prononcer une phrase à 100 %", "mic", () => S.pron100 > 0],
+  ["quest", "Aventurier", "Accomplir 10 quêtes", "target", () => ((S.qs || {}).n || 0) >= 10],
   ["poly", "Bilingue", "Commencer l'anglais et l'espagnol", "hello", () => Object.keys(C).filter(k => Object.keys(P(k).cards).length).length >= 2]
 ];
 function checkBadges() {
@@ -687,8 +690,8 @@ function header() {
   document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.arg === S.lang));
   $("#streak").textContent = streak();
   const n = dueCards().length, b = $("#due"); b.hidden = !n; b.textContent = n;
-  const hm = q && ["unit", "place", "exam"].includes(q.mode), tk = q && q.mode === "story", th = q && q.mode === "theme";
-  const cur = { unit: "home", grammar: "home", vocab: "home", quiz: hm ? "home" : tk ? "talk" : th ? "lex" : "review", done: hm ? "home" : tk ? "talk" : th ? "lex" : "review", flash: F && F.from === "unit" ? "home" : F && F.from === "theme" ? "lex" : "review", conj: "review", ctab: "review", theme: "lex", dialog: "talk", memo: "review", story: "talk", audio: "talk", pron: "talk", notebook: "review" }[view] || view;
+  const hm = q && ["unit", "place", "exam"].includes(q.mode), tk = q && (q.mode === "story" || q.mode === "sound"), th = q && q.mode === "theme";
+  const cur = { unit: "home", grammar: "home", vocab: "home", quiz: hm ? "home" : tk ? "talk" : th ? "lex" : "review", done: hm ? "home" : tk ? "talk" : th ? "lex" : "review", flash: F && F.from === "unit" ? "home" : F && F.from === "theme" ? "lex" : "review", conj: "review", ctab: "review", theme: "lex", sounds: "talk", sound: "talk", dialog: "talk", memo: "review", story: "talk", audio: "talk", pron: "talk", notebook: "review" }[view] || view;
   document.querySelectorAll("#nav button").forEach(x => x.toggleAttribute("aria-current", false));
   const nb = document.querySelector(`#nav [data-arg="${cur}"]`); if (nb) nb.setAttribute("aria-current", "page");
   try { document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.documentElement).getPropertyValue("--c").trim(); } catch (e) {}
@@ -730,14 +733,14 @@ R.home = () => {
     <div class="bar" style="margin:12px 0 18px;background:rgba(255,255,255,.25);max-width:420px"><i style="width:${Math.round(unitPct(next.id) * 100)}%"></i></div>
     <button class="btn w" data-act="unit" data-arg="${next.id}">${unitPct(next.id) > 0 ? "Continuer" : "Commencer"}</button>
   </div><div class="big">${uic(next.id)}</div></section>
-  <div class="tin" style="margin-top:16px">${todayCard()}</div>
+  <div class="tin" style="margin-top:16px">${todayCard()}${questCard()}</div>
   ${levels.length > 1 ? `<button class="mode" style="width:100%;margin-top:16px" data-act="place"><span class="ic">${I.target}</span><div><b>${fresh ? "Vous avez déjà des bases ?" : "Test de niveau"}</b><span>${fresh ? "Faites le test de niveau pour commencer au bon endroit" : "Refaire le test pour situer votre niveau"}</span></div></button>` : ""}
   ${levels.map(([lv, title]) => { const list = units.filter(u => (u.lv || "A1-A2") === lv); if (!list.length) return ""; const done = list.filter(u => unitPct(u.id) === 1).length;
     const ex = (P().ex || {})[lv];
     return `<div class="sec"><h2>${title}</h2><span class="pill">${done}/${list.length}</span></div><div class="path">${list.map(u => { const pc = Math.round(unitPct(u.id) * 100);
       return `<button class="pnode${pc === 100 ? " done" : ""}${u === next ? " cur" : ""}" data-act="unit" data-arg="${u.id}"><span class="ring" style="--p:${pc}"><span>${pc === 100 ? I.ok : uic(u.id)}</span></span><div class="info"><small>Unité ${unitNo(u.id)}${pc && pc < 100 ? ` · ${pc} %` : ""}</small><h3>${esc(u.t)}</h3><p>${esc(u.sub)}</p></div></button>`; }).join("")}</div>
     <button class="btn ghost exbtn" data-act="exam" data-arg="${lv}">${I.trophy}Examen ${lv}${ex != null ? ` · meilleur score ${ex} %` : ""}</button>`; }).join("")}
-  </div><aside class="side">${todayCard()}</aside></div>`;
+  </div><aside class="side">${todayCard()}${questCard()}</aside></div>`;
 };
 
 /* ---------- views: unit ---------- */
@@ -891,7 +894,7 @@ function answer(ok, correct, note) {
   if (q.done) return; q.done = true;
   const it = q.cur;
   if (it.lv && q.lvs) { const r = q.lvs[it.lv] = q.lvs[it.lv] || [0, 0]; r[1]++; if (ok) r[0]++; }
-  if (ok) { if (!it.retry) q.good++; addXP(it.retry ? 5 : q.mode === "chrono" ? 3 : 10); }
+  if (ok) { if (!it.retry) q.good++; addXP(it.retry ? 5 : q.mode === "chrono" ? 3 : 10); qev("good"); if (q.mode === "conj") qev("conj"); }
   else { q.bad++; if (!it.retry && !q.noretry) q.items.push(Object.assign({}, it, { retry: true, toks: it.toks ? shuffle(it.toks) : it.toks, opts: it.opts ? shuffle(it.opts) : it.opts })); }
   grade(it.card, ok);
   if (q.mode === "chrono") { q.answered = (q.answered || 0) + 1; setTimeout(() => { if (view === "quiz" && q && q.done && q.mode === "chrono") next(); }, ok ? 350 : 1100); return; }
@@ -913,6 +916,8 @@ const scoreRing = (frac, label) => { const c = 2 * Math.PI * 70; return `<div cl
 function finishQuiz() {
   if (q.mode === "chrono") q.n = Math.max(1, q.answered || 0);
   const score = Math.round(q.good / q.n * 100);
+  const nc0 = Object.keys(P().cards).length;
+  qev("quiz"); if (score === 100) qev("perfect"); if (["due", "free", "hard", "dict"].includes(q.mode)) qev("rev"); if (q.mode === "story") qev("story"); if (q.mode === "sound") qev("sound");
   if (q.mode === "place" || q.mode === "exam" || q.mode === "chrono") return finishSpecial(score);
   if (q.mode === "unit") {
     const u = findUnit(q.id), p = UP(q.id); p.x = Math.max(p.x, score);
@@ -921,6 +926,8 @@ function finishQuiz() {
   }
   if (q.mode === "theme") findTheme(q.id).v.forEach((_, i) => { const id = `${q.id}:v${i}`; if (!P().cards[id]) P().cards[id] = q.errs && q.errs[id] ? { b: 0, d: today() + 1, e: q.errs[id] } : { b: 1, d: today() + 1 }; });
   if (q.mode === "conj") { P().cj = (P().cj || 0) + q.good; }
+  if (q.mode === "sound") { const sn = P().snd = P().snd || {}; sn[q.id] = Math.max(sn[q.id] || 0, score); }
+  if (Object.keys(P().cards).length > nc0) qev("new", Object.keys(P().cards).length - nc0);
   if (q.mode === "story") { const st = P().st = P().st || {}; st[q.id] = Math.max(st[q.id] || 0, score); }
   if (score === 100) S.perfect = (S.perfect || 0) + 1;
   save();
@@ -929,10 +936,10 @@ function finishQuiz() {
   view = "done"; arg = q.id; header(); document.body.classList.remove("focus");
   V.innerHTML = `<div class="fin">${scoreRing(score / 100, score + " %")}
   <h1>${score === 100 ? "Sans faute !" : score >= 80 ? "Excellent travail !" : score >= 60 ? "Très bien !" : "Continuez, ça rentre !"}</h1>
-  <p class="mute">${q.mode === "unit" ? "Les mots et phrases de l'unité rejoignent vos révisions." : q.mode === "story" ? "Histoire terminée. Touchez les mots inconnus pour les ajouter à vos révisions." : q.mode === "theme" ? "Les mots du thème rejoignent vos révisions." : q.mode === "conj" ? "Relancez une série : les formes reviennent au hasard, la régularité fait la différence." : "Vos révisions sont à jour."}</p>
+  <p class="mute">${q.mode === "unit" ? "Les mots et phrases de l'unité rejoignent vos révisions." : q.mode === "story" ? "Histoire terminée. Touchez les mots inconnus pour les ajouter à vos révisions." : q.mode === "theme" ? "Les mots du thème rejoignent vos révisions." : q.mode === "sound" ? "Réécoutez les paires qui vous ont piégé, puis refaites l'exercice dans quelques jours." : q.mode === "conj" ? "Relancez une série : les formes reviennent au hasard, la régularité fait la différence." : "Vos révisions sont à jour."}</p>
   <div class="stats"><div><b>+${q.xp}</b><span>points</span></div><div><b>${q.good}/${q.n}</b><span>du premier coup</span></div><div><b>${secs >= 60 ? Math.round(secs / 60) + " min" : secs + " s"}</b><span>durée</span></div></div>
   ${fresh.map(id => { const b = BADGES.find(x => x[0] === id); return `<div class="tip" style="margin-bottom:10px;text-align:left">${I.trophy}<p><b>Nouveau badge : ${esc(b[1])}</b> · ${esc(b[2])}</p></div>`; }).join("")}
-  <div class="row" style="justify-content:center;margin-top:18px">${q.mode === "unit" ? `<button class="btn ghost" data-act="redo">Recommencer</button><button class="btn" data-act="step" data-arg="d">Passer au dialogue</button>` : q.mode === "theme" ? `<button class="btn ghost" data-act="theme" data-arg="${q.id}">Terminé</button><button class="btn" data-act="thflash" data-arg="${q.id}">Flashcards du thème</button>` : q.mode === "conj" ? `<button class="btn ghost" data-act="tab" data-arg="conj">Terminé</button><button class="btn" data-act="conjgo">Nouvelle série</button>` : `<button class="btn" data-act="tab" data-arg="${q.mode === "story" ? "talk" : "review"}">Terminé</button>`}</div></div>`;
+  <div class="row" style="justify-content:center;margin-top:18px">${q.mode === "unit" ? `<button class="btn ghost" data-act="redo">Recommencer</button><button class="btn" data-act="step" data-arg="d">Passer au dialogue</button>` : q.mode === "sound" ? `<button class="btn ghost" data-act="tab" data-arg="sounds">Autres sons</button><button class="btn" data-act="snd" data-arg="${q.id}">Revoir la leçon</button>` : q.mode === "theme" ? `<button class="btn ghost" data-act="theme" data-arg="${q.id}">Terminé</button><button class="btn" data-act="thflash" data-arg="${q.id}">Flashcards du thème</button>` : q.mode === "conj" ? `<button class="btn ghost" data-act="tab" data-arg="conj">Terminé</button><button class="btn" data-act="conjgo">Nouvelle série</button>` : `<button class="btn" data-act="tab" data-arg="${q.mode === "story" ? "talk" : "review"}">Terminé</button>`}</div></div>`;
   window.scrollTo(0, 0);
   if (score >= 80 || fresh.length) confetti();
 }
@@ -1110,6 +1117,84 @@ function startConj() {
   startQuiz({ mode: "conj", items });
 }
 
+/* ---------- difficult sounds ---------- */
+const SN = window.SOUNDS || {};
+const findSound = id => (SN[S.lang] || []).find(x => x.id === id);
+R.sounds = () => {
+  const ls = SN[S.lang] || [], sn = P().snd || {};
+  return `<button class="back" data-act="tab" data-arg="talk">${I.back}Pratique</button><h1>Sons difficiles</h1>
+  <p class="mute">Les sons ${S.lang === "es" ? "de l'espagnol" : "de l'anglais"} qui posent le plus de problèmes aux francophones. Chaque leçon explique comment placer la bouche, puis entraîne votre oreille et votre voix.</p>
+  <div class="list">${ls.map(x => { const d = sn[x.id] != null; return `<button class="li${d ? " ok" : ""}" data-act="snd" data-arg="${x.id}"><span class="ic">${d ? I.ok : I.say}</span><div><b>${esc(x.t)}</b><span>${esc(x.sub)}${d ? ` · ${sn[x.id]} %` : ""}</span></div></button>`; }).join("")}</div>`;
+};
+R.sound = id => {
+  const x = findSound(id); if (!x) return R.sounds();
+  return `<button class="back" data-act="tab" data-arg="sounds">${I.back}Sons difficiles</button>
+  <h1 style="margin-bottom:4px">${esc(x.t)}</h1><p class="mute" style="margin-top:0">${esc(x.sub)}</p>
+  <div class="card tipc" style="margin-bottom:16px">${x.tip.map(p => `<p>${p}</p>`).join("")}</div>
+  <div class="sec"><h2>Écoutez</h2></div>
+  <div class="card" style="padding:4px 16px;margin-bottom:16px">${x.ex.map(([t, f]) => `<div class="lx">${sayBtn(t)}<div><strong>${esc(t)}</strong><span>${esc(f)}</span></div></div>`).join("")}</div>
+  ${x.pairs.length ? `<div class="sec"><h2>Paires piège</h2></div><p class="mute" style="margin-top:0">Un seul son change, et le sens aussi. Écoutez chaque paire plusieurs fois.</p>
+  <div class="pairs" style="margin-bottom:16px">${x.pairs.map(([a, af, b, bf]) => `<div class="pr"><div>${sayBtn(a)}<span><strong>${esc(a)}</strong><small>${esc(af)}</small></span></div><i>≠</i><div>${sayBtn(b)}<span><strong>${esc(b)}</strong><small>${esc(bf)}</small></span></div></div>`).join("")}</div>` : ""}
+  <div class="sec"><h2>Virelangue</h2></div>
+  <div class="card" style="margin-bottom:18px"><div class="lx" style="border:0">${sayBtn(x.tw[0])}<div><strong>${esc(x.tw[0])}</strong><span>${esc(x.tw[1])}</span></div></div></div>
+  <button class="btn full" data-act="sndgo" data-arg="${x.id}">S'entraîner</button>`;
+};
+function startSound(id) {
+  const x = findSound(id), items = [];
+  shuffle(x.pairs).slice(0, 6).forEach(([a, af, b, bf]) => {
+    const [w, wf] = pick([[a, af], [b, bf]]), note = `${a} : ${af} · ${b} : ${bf}`;
+    items.push(TTS ? { k: "mcq", ins: "Écoutez : quel mot entendez-vous ?", listen: w, say: w, opts: shuffle([a, b]), ans: w, note }
+      : { k: "mcq", ins: `Quel mot signifie « ${wf} » ?`, q: wf, say: w, opts: shuffle([a, b]), ans: w, note });
+  });
+  x.q.forEach(([qq, ok, ...bad]) => items.push({ k: "mcq", ins: "Question", q: qq, opts: shuffle([ok, ...bad]), ans: ok }));
+  if (micOK()) { shuffle(x.ex).slice(0, 2).forEach(([t]) => items.push({ k: "speak", ins: "Dites ce mot à voix haute", q: t, ans: [t], say: t })); items.push({ k: "speak", ins: "Lisez le virelangue à voix haute", q: x.tw[0], ans: [x.tw[0]], say: x.tw[0] }); }
+  startQuiz({ mode: "sound", id, items });
+}
+
+/* ---------- quests ---------- */
+const QD = [["xp", "Gagner 50 points", 50, "star"], ["good", "Donner 20 bonnes réponses", 20, "check"], ["quiz", "Terminer 2 séries d'exercices", 2, "target"], ["perfect", "Réussir une série sans faute", 1, "trophy"], ["rev", "Faire une séance de révision", 1, "past"], ["conj", "", 8, "pen"], ["story", "Lire une histoire jusqu'au bout", 1, "book"], ["sound", "Travailler un son difficile", 1, "say"], ["dlg", "Terminer un dialogue", 1, "chat"], ["new", "Apprendre 10 nouveaux mots", 10, "cards"]];
+const QW = [["xp", "Gagner 400 points", 400, "star"], ["quiz", "Terminer 12 séries d'exercices", 12, "target"], ["goal", "Atteindre l'objectif 5 jours", 5, "flame"], ["new", "Apprendre 50 nouveaux mots", 50, "cards"], ["perfect", "Faire 3 sans-faute", 3, "trophy"], ["dlg", "Terminer 4 dialogues", 4, "chat"]];
+const weekNo = () => Math.floor((today() + 3) / 7);
+function seeded(arr, seed, n) { let x = seed % 2147483647 || 1; const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { x = x * 16807 % 2147483647; const j = x % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); }
+function qsFresh() {
+  const t = today(), w = weekNo(), Q = S.qs = S.qs || { n: 0 };
+  if (Q.d !== t) { Q.d = t; Q.dc = {}; for (const k in Q.ok || {}) if (k[0] === "d") delete Q.ok[k]; }
+  if (Q.w !== w) { Q.w = w; Q.wc = {}; for (const k in Q.ok || {}) if (k[0] === "w") delete Q.ok[k]; }
+  Q.ok = Q.ok || {}; return Q;
+}
+const qLabel = x => x[0] === "conj" ? (S.lang === "es" ? "Réussir 8 questions de conjugaison" : "Réussir 8 questions de verbes irréguliers") : x[1];
+const dailyQ = () => seeded(QD, today() * 7919 + 13, 3);
+const weeklyQ = () => seeded(QW, weekNo() * 104729 + 7, 3);
+function qProg(x, sc) {
+  const Q = qsFresh();
+  if (x[0] === "goal") { let n = 0; const m = weekNo() * 7 - 3; for (let d = m; d < m + 7; d++) if ((S.days[d] || 0) >= S.goal) n++; return n; }
+  return (sc === "d" ? Q.dc : Q.wc)[x[0]] || 0;
+}
+let qbusy = false;
+function qev(k, n = 1) {
+  if (qbusy) return; const Q = qsFresh();
+  if (k !== "goal") { Q.dc[k] = (Q.dc[k] || 0) + n; Q.wc[k] = (Q.wc[k] || 0) + n; }
+  const won = [];
+  dailyQ().forEach(x => { const key = "d:" + x[0]; if (!Q.ok[key] && qProg(x, "d") >= x[2]) { Q.ok[key] = 1; won.push([qLabel(x), 20]); } });
+  weeklyQ().forEach(x => { const key = "w:" + x[0]; if (!Q.ok[key] && qProg(x, "w") >= x[2]) { Q.ok[key] = 1; won.push([qLabel(x), 100]); } });
+  if (!Q.ok["d:all"] && dailyQ().every(x => Q.ok["d:" + x[0]])) { Q.ok["d:all"] = 1; won.push(["Les 3 quêtes du jour", 50]); }
+  if (!won.length) return;
+  Q.n = (Q.n || 0) + won.filter(w => w[1] !== 50).length;
+  qbusy = true; try { addXP(won.reduce((s, w) => s + w[1], 0)); } finally { qbusy = false; }
+  if (q && view === "quiz") q.xp -= won.reduce((s, w) => s + w[1], 0);
+  save();
+  setTimeout(() => toast(`${I.trophy}<span>Quête accomplie : ${esc(won.map(w => w[0]).join(", "))} · +${won.reduce((s, w) => s + w[1], 0)} points</span>`, 4200), view === "quiz" ? 50 : 400);
+  if (view === "home") setTimeout(() => { if (view === "home") go("home"); }, 450);
+}
+function questCard() {
+  const Q = qsFresh(), dq = dailyQ(), wq = weeklyQ();
+  const row = (x, sc) => { const p = Math.min(qProg(x, sc), x[2]), ok = Q.ok[sc + ":" + x[0]]; return `<div class="qrow${ok ? " ok" : ""}"><span class="qi">${ok ? I.ok : I[x[3]]}</span><div><b>${esc(qLabel(x))}</b><div class="bar"><i style="width:${Math.round(p / x[2] * 100)}%"></i></div></div><small>${p}/${x[2]}</small></div>`; };
+  const nd = dq.filter(x => Q.ok["d:" + x[0]]).length, nw = wq.filter(x => Q.ok["w:" + x[0]]).length;
+  return `<div class="card quests"><div class="qhead"><h3>Quêtes du jour</h3><span class="pill">${nd}/3</span></div>${dq.map(x => row(x, "d")).join("")}
+  <div class="qhead"><h3>Quêtes de la semaine</h3><span class="pill">${nw}/3</span></div>${wq.map(x => row(x, "w")).join("")}
+  <p class="mute" style="font-size:13px;margin:10px 0 0">+20 points par quête du jour, +50 si vous faites les 3, +100 par quête de la semaine. Nouvelles quêtes chaque jour et chaque lundi.</p></div>`;
+}
+
 /* ---------- stories, notebook, hands-free, pronunciation ---------- */
 const ST = window.STORIES || {};
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -1252,6 +1337,7 @@ R.talk = () => {
   <div class="modes">
    <button class="mode" data-act="tab" data-arg="audio" ${TTS ? "" : "disabled"}><span class="ic">${I.ear}</span><div><b>Mains libres</b><span>Écouter ses phrases comme un podcast</span></div></button>
    <button class="mode" data-act="tab" data-arg="pron"><span class="ic">${I.mic}</span><div><b>Prononciation</b><span>Répéter et voir les mots à retravailler</span></div></button>
+   <button class="mode" data-act="tab" data-arg="sounds"><span class="ic">${I.say}</span><div><b>Sons difficiles</b><span>${(SN[S.lang] || []).length} leçons pour une prononciation naturelle</span></div></button>
    <button class="mode" data-act="tab" data-arg="conj"><span class="ic">${I.pen}</span><div><b>${S.lang === "es" ? "Conjugaison" : "Verbes irréguliers"}</b><span>Des verbes justes pour parler sans hésiter</span></div></button>
   </div>
   <div class="sec"><h2>Dialogues</h2></div><p class="mute">Des situations réelles pour s'entraîner à répondre. En expression libre, vous écrivez ou dites vos réponses vous-même : le meilleur entraînement pour parler couramment.</p>
@@ -1304,7 +1390,7 @@ function dlgStep() {
     D.i++;
   }
   if (D.i >= lines.length) {
-    const p = UP(D.id); const first = !p.d; p.d = 1; save(); if (first) addXP(20); badgeToast();
+    const p = UP(D.id); const first = !p.d; p.d = 1; save(); if (first) addXP(20); qev("dlg"); badgeToast();
     ctl.innerHTML = `<div class="card" style="text-align:center;margin-top:10px"><h2>Dialogue terminé !</h2><p class="mute">${first ? "+20 points. " : ""}Rejouez-le en expression libre pour vous entraîner à formuler vos phrases.</p>
     <div class="row" style="justify-content:center"><button class="btn ghost" data-act="dlg" data-arg="${D.id}">Rejouer</button><button class="btn" data-act="unit" data-arg="${D.id}">Retour à l'unité</button></div></div>`;
   } else {
@@ -1349,7 +1435,7 @@ async function initCloud() {
 /* ---------- events ---------- */
 const A = {
   tab: a => go(a), unit: a => go("unit", a),
-  lang: a => { S.lang = a; save(); go(["stats", "review", "talk", "lex", "conj"].includes(view) ? view : "home"); },
+  lang: a => { S.lang = a; save(); go(["stats", "review", "talk", "lex", "conj", "sounds"].includes(view) ? view : "home"); },
   step: k => { const id = arg; if (k === "g") go("grammar", id); else if (k === "v") go("vocab", id); else if (k === "x") startUnitQuiz(id); else { go("dialog", id); dlgStep(); } },
   gdone: id => { const p = UP(id); if (!p.g) { p.g = 1; addXP(5); } save(); go("vocab", id); },
   vdone: id => { const p = UP(id); if (!p.v) { p.v = 1; addXP(5); } save(); startUnitQuiz(id); },
@@ -1359,7 +1445,7 @@ const A = {
     if (q.done) return; const it = q.cur, ok = it.opts[+n] === it.ans;
     V.querySelectorAll(".opt").forEach(x => { x.disabled = true; if (x.lastChild.textContent === it.ans) x.classList.add("good"); });
     if (!ok) b.classList.add("wrong");
-    answer(ok, it.ans);
+    answer(ok, it.ans, it.note);
   },
   tok: (n, b) => { if (q.done) return; b.classList.add("used"); q.sel.push(+n); $("#zone").insertAdjacentHTML("beforeend", `<button class="tok" data-act="untok" data-arg="${n}">${esc(q.cur.toks[+n])}</button>`); $("#chk").disabled = false; },
   untok: (n, b) => { if (q.done) return; b.remove(); q.sel.splice(q.sel.indexOf(+n), 1); V.querySelector(`.bank [data-arg="${n}"]`).classList.remove("used"); $("#chk").disabled = !q.sel.length; },
@@ -1375,9 +1461,11 @@ const A = {
   mic: (_, b) => { const t = b.dataset.t, el = document.getElementById(t); if (el) micStart(el, b, t === "pr" ? pronDone : t === "sp" ? v => { if (q.done || !v.trim()) return; const best = Math.max(...q.cur.ans.map(a => similar(v, a))); answer(best >= 0.75, q.cur.ans[0], `Compris : « ${v} »`); } : null); },
   skipsp: () => { if (q.done) return; q.n = Math.max(1, q.n - 1); q.items.splice(q.i, 1); q.i--; next(); },
   next: () => next(), redo: () => startUnitQuiz(q.id),
-  quit: () => { clearInterval(chronoT); q.mode === "story" ? go("story", q.id) : q.mode === "theme" ? go("theme", q.id) : q.mode === "conj" ? go("conj") : q.mode === "unit" ? go("unit", q.id) : ["place", "exam"].includes(q.mode) ? go("home") : go("review"); },
+  quit: () => { clearInterval(chronoT); q.mode === "story" ? go("story", q.id) : q.mode === "theme" ? go("theme", q.id) : q.mode === "sound" ? go("sound", q.id) : q.mode === "conj" ? go("conj") : q.mode === "unit" ? go("unit", q.id) : ["place", "exam"].includes(q.mode) ? go("home") : go("review"); },
   story: id => go("story", id),
   theme: id => go("theme", id),
+  snd: id => go("sound", id),
+  sndgo: id => startSound(id),
   thlearn: id => startTheme(id),
   thflash: id => { const x = findTheme(id); startFlash(x.v.map(([t, f]) => ({ t, f })), "Flashcards · " + x.t, "theme", false, id); },
   conjgo: () => startConj(),
