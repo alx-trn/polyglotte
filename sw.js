@@ -1,5 +1,5 @@
 /* Service worker : met l'app en cache pour un usage 100 % hors ligne. */
-const V = "polyglotte-v21";
+const V = "polyglotte-v22";
 const CORE = ["./", "index.html", "content.js", "content-b1.js", "content-adv.js", "content-more-en.js", "content-more-es.js", "content-stories.js", "conj.js", "content-themes.js", "content-expr.js", "content-sounds.js", "content-tracks.js", "content-tracks2.js", "content-write.js", "content-c1.js", "plus-en1.js", "plus-es1.js", "plus-tr.js", "content-roles.js", "content-listen.js", "content-mock.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
